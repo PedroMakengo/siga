@@ -1,0 +1,38 @@
+{
+    "name": "siga/agendamento-inteligente",
+    "description": "SIGA - Sistema Inteligente de Gestão de Atendimento",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-pdo_mysql": "*",
+        "ext-xmlwriter": "*",
+        "ext-zip": "*",
+        "dompdf/dompdf": "*",
+        "endroid/qr-code": "^6.0",
+        "monolog/monolog": "^3.0",
+        "nikic/fast-route": "^1.3",
+        "phpmailer/phpmailer": "^7.5",
+        "vlucas/phpdotenv": "^5.6"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": { "App\\": "app/" },
+        "files": ["app/Shared/helpers.php"]
+    },
+    "autoload-dev": {
+        "psr-4": { "Tests\\": "tests/" }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite Unit"
+    },
+    "config": {
+        "platform": { "php": "8.2.0" },
+        "sort-packages": true
+    }
+}

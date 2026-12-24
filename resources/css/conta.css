@@ -1,0 +1,277 @@
+/* Área do utente: menu ao lado, painel com a próxima marcação, marcações, dados e segurança (layouts/conta.php). */
+@layer components {
+.conta {
+    @apply min-h-dvh bg-(--conta-fundo) text-[0.9375rem] lg:grid;
+    --conta-fundo: oklch(0.982 0.006 245);
+    grid-template-columns: 14rem minmax(0, 1fr);
+    transition: grid-template-columns 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .dark .conta { --conta-fundo: var(--background); }
+
+  /* ---- Menu ao lado; em ecrãs pequenos é uma gaveta (popover) */
+  .conta-lado {
+    @apply fixed inset-y-0 right-0 left-auto m-0 hidden h-dvh max-h-none w-[min(17rem,85vw)] max-w-none flex-col border-0 bg-card p-4 text-foreground lg:sticky lg:top-0 lg:z-20 lg:flex lg:w-auto lg:overflow-visible lg:border-r lg:px-3 lg:py-0;
+    view-transition-name: conta-lado;
+  }
+  .conta-lado:popover-open { @apply flex; box-shadow: -1rem 0 3rem oklch(0.1 0.05 259 / 0.25); }
+  .conta-lado::backdrop { background: oklch(0.12 0.05 259 / 0.45); }
+  .conta-lado-topo { @apply flex h-14 shrink-0 items-center justify-between px-2; }
+  .conta .logo { @apply h-7; }
+  .marca-curta { @apply hidden size-7; }
+  .conta-fechar, .conta-abrir { @apply grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-accent lg:hidden; }
+  .conta-abrir { @apply -mr-2; }
+  .conta-nav { @apply mt-3 grid gap-0.5; }
+  .conta-nav a { @apply relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:min-h-9; }
+  .conta-nav svg { @apply size-4.5! shrink-0; }
+  .conta-nav span { @apply truncate; }
+  .conta-nav a[aria-current] { @apply bg-accent font-semibold text-primary; }
+  .conta-nav-site { @apply mt-4 border-t pt-4 lg:hidden; }
+  .conta-recolher {
+    @apply absolute top-3.5 -right-3.5 hidden size-7 cursor-pointer place-items-center rounded-full border bg-card text-muted-foreground hover:border-primary hover:text-primary;
+  }
+  .com-js .conta-recolher { @apply lg:grid; }
+  .conta-recolher svg { @apply size-4! transition-transform; }
+  @media (min-width: 64rem) {
+    .menu-curto .conta { grid-template-columns: 4rem minmax(0, 1fr); }
+    .menu-curto .conta-recolher svg { @apply rotate-180; }
+    .menu-curto .conta-lado .logo { @apply hidden; }
+    .menu-curto .marca-curta { @apply block; }
+    .menu-curto .conta-lado-topo { @apply justify-center px-0; }
+    .menu-curto .conta-nav a { @apply justify-center px-0; }
+    /* O nome continua lá para o leitor de ecrã, e aparece ao lado com o rato ou o teclado. */
+    .menu-curto .conta-nav span {
+      @apply pointer-events-none absolute left-full z-30 ml-3 rounded-md bg-foreground px-2.5 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0;
+    }
+    .menu-curto .conta-nav a:is(:hover, :focus-visible) span { @apply opacity-100; }
+  }
+
+  /* ---- Topo: o que não é navegação da conta */
+  .conta-pagina { @apply min-w-0; }
+  .conta-topo { @apply sticky top-0 z-10 flex h-14 items-center gap-1 border-b bg-card px-4 sm:px-6 lg:gap-2 lg:px-8; view-transition-name: conta-topo; }
+  @media (min-width: 64rem) {
+    /* O topo começa e acaba onde começa e acaba o conteúdo. */
+    .conta-topo { padding-inline: max(2rem, calc((100% - 80rem) / 2 + 2rem)); }
+    .conta { --conta-lado: 14rem; }
+    .menu-curto .conta { --conta-lado: 4rem; }
+    .conta .conta-cartao { right: max(2rem, calc((100vw - var(--conta-lado) - 80rem) / 2 + 2rem)); }
+  }
+  .conta-topo .marca { @apply mr-auto lg:hidden; }
+  .conta-site { @apply mr-auto -ml-3 hidden lg:flex; }
+  .conta-site a { @apply flex h-9 items-center rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:text-foreground; }
+  .conta-marcar { @apply hidden h-9 rounded-lg px-3.5 text-sm lg:inline-flex; }
+  .conta-topo .btn[data-mudar-tema] { @apply size-11 rounded-lg lg:size-9; }
+  .conta-eu { @apply grid size-11 cursor-pointer place-items-center rounded-full lg:size-9; }
+  .conta-iniciais { @apply grid size-8 place-items-center rounded-full bg-accent text-xs font-bold text-primary; }
+  .retrato { @apply overflow-hidden bg-muted; }
+  .retrato img { @apply size-full object-cover; }
+  .conta-eu:hover .conta-iniciais { @apply bg-primary text-primary-foreground; }
+  .conta-cartao { @apply fixed top-13 right-4 left-auto m-0 w-60 rounded-xl border bg-popover p-2 text-popover-foreground sm:right-6 lg:right-8; box-shadow: 0 16px 40px -16px oklch(0.2 0.08 260 / 0.35); }
+  .conta-cartao p { @apply border-b px-3 pt-1.5 pb-3 text-sm; }
+  .conta-cartao p > * { @apply block truncate; }
+  .conta-cartao p span { @apply text-muted-foreground; }
+  .conta-cartao button { @apply mt-1.5 flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-medium hover:bg-accent; }
+  .conta-cartao svg { @apply size-4!; }
+
+  /* ---- Página */
+  .conta-corpo { @apply mx-auto grid w-full max-w-7xl content-start gap-5 px-4 pt-5 pb-24! outline-none sm:px-6 lg:px-8 lg:pt-7 lg:pb-12!; }
+  .conta-corpo > * { @apply min-w-0; }
+  .conta-titulo { @apply text-xl leading-tight font-semibold tracking-tight text-balance outline-none sm:text-2xl; }
+  .conta-voltar { @apply -mb-3 -ml-1 inline-flex min-h-9 items-center gap-1 justify-self-start text-sm font-medium text-muted-foreground hover:text-foreground; }
+  .conta-voltar svg { @apply size-4!; }
+  .conta-barra { @apply fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card px-1 pb-[env(safe-area-inset-bottom)] lg:hidden; view-transition-name: conta-barra; }
+  .conta-barra a { @apply flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium text-muted-foreground; }
+  .conta-barra svg { @apply size-5!; }
+  .conta-barra a[aria-current] { @apply font-semibold text-primary; }
+  .conta-barra-marcar svg { @apply -my-1 box-content rounded-full bg-primary p-1 text-primary-foreground; }
+  .conta .toaster { @apply max-lg:pb-16; }
+  .conta .pagina-estreita > * { @apply max-w-4xl; }
+
+  .quadro { @apply rounded-xl border bg-card p-4 text-card-foreground sm:p-5; }
+  .quadro h2 { @apply text-base font-semibold tracking-tight; }
+  .quadro-topo { @apply flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1; }
+  .quadro-topo a { @apply -my-2.5 inline-flex min-h-10 items-center text-sm font-medium text-primary underline-offset-4 hover:underline; }
+  .quadro-topo p { @apply text-sm text-muted-foreground tabular-nums; }
+  .quadro-nota { @apply mt-3 text-xs text-muted-foreground; }
+  .quadro-vazio { @apply mt-2 text-sm text-muted-foreground; }
+  .conta-grelha { @apply grid items-start gap-5 lg:grid-cols-2; }
+  .conta-grelha > * { @apply min-w-0; }
+  .conta-pilha:only-child { @apply col-span-full; }
+  .conta-pilha { @apply grid gap-5; }
+  .conta-pilha > * { @apply min-w-0; }
+  .conta .field > :is(input, select), .conta .campo-senha > input { @apply h-11! w-full rounded-lg lg:h-10!; }
+  :is(.quadro form, form.quadro) .btn[type="submit"]:not([data-size]) { @apply h-11 justify-self-start rounded-lg px-4 text-sm lg:h-10; }
+
+  .aviso-linha { @apply flex flex-wrap items-center gap-x-3 rounded-xl bg-[oklch(0.95_0.035_225)] px-4 py-1.5 text-sm text-[oklch(0.22_0.075_259)] dark:bg-[oklch(0.27_0.06_245)] dark:text-foreground; }
+  .aviso-linha svg { @apply size-4! shrink-0; }
+  .aviso-linha p { @apply min-w-0 flex-1 basis-52 py-1.5; }
+  .aviso-linha a { @apply inline-flex min-h-9 items-center gap-1.5 font-semibold underline-offset-4 hover:underline; }
+
+  /* ---- A próxima marcação: a viagem até ao posto */
+  .viagem { @apply relative isolate flex flex-col overflow-hidden rounded-xl bg-[oklch(0.42_0.18_260)] text-white; }
+  .viagem[data-momento="tarde"] { @apply bg-[oklch(0.36_0.155_261)]; }
+  .viagem[data-momento="noite"] { @apply bg-[oklch(0.2_0.075_259)]; }
+  .viagem :focus-visible { outline-color: white; }
+  .viagem-ceu { @apply absolute inset-0 -z-10; }
+  .viagem[data-momento="noite"] .viagem-ceu { background: radial-gradient(circle, white 1.2px, transparent 1.8px) 40px 30px / 210px 170px, radial-gradient(circle, oklch(0.79 0.15 222) 1px, transparent 1.6px) 130px 90px / 170px 230px; }
+  .viagem-astro { @apply absolute top-6 left-[52%] size-44 rounded-full bg-[oklch(0.47_0.195_260)]; }
+  .viagem[data-momento="tarde"] .viagem-astro { @apply top-16 bg-[oklch(0.42_0.175_260)]; }
+  .viagem[data-momento="noite"] .viagem-astro { @apply top-5 left-[58%] size-16 bg-[oklch(0.9_0.045_250)] opacity-25; }
+  .viagem .historia-longe { overflow: visible; @apply bottom-9 h-20; }
+  .viagem[data-momento="noite"] .historia-longe { @apply fill-[oklch(0.26_0.1_260)]; }
+  .viagem-corpo { @apply grid gap-4 px-5 pt-5 sm:px-6 sm:pt-6 md:grid-cols-[1fr_auto] md:items-start; }
+  .viagem-texto { @apply grid min-w-0 justify-items-start gap-1 text-sm text-white/90; }
+  .viagem-texto h2 { @apply text-3xl leading-tight font-bold tracking-tight text-balance text-white; }
+  .viagem-senha { @apply text-(--destaque) tabular-nums; }
+  .viagem-servico, .viagem-situacao { @apply text-base font-semibold text-white; }
+  .viagem-resumo { @apply max-w-md; }
+  .viagem-relogio { @apply mt-1 rounded-full bg-(--destaque) px-3 py-0.5 font-semibold text-[oklch(0.2_0.07_259)] tabular-nums; }
+  .viagem-botoes { @apply mt-2 flex flex-wrap items-center gap-1; }
+  .viagem-botoes .btn { @apply h-10! rounded-lg! px-3.5! text-sm! lg:h-9!; }
+  .viagem-ligacao { @apply hidden md:inline-flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-white/15; }
+  .viagem-ligacao + .viagem-ligacao { @apply max-xl:hidden; }
+  .viagem-ligacao svg { @apply size-4!; }
+  .viagem-talao {
+    @apply flex overflow-hidden w-full cursor-pointer items-center gap-3 rounded-lg bg-white p-2 text-left text-[oklch(0.22_0.075_259)] md:w-32 md:flex-col md:gap-0 md:p-0 md:pb-2 md:text-center;
+    transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .viagem-talao:hover { transform: translateY(-3px); }
+  .viagem-talao img { @apply size-16 shrink-0 md:size-full; }
+  .viagem-talao > span { @apply grid min-w-0 gap-0.5 md:w-full; }
+  .viagem-talao strong { @apply text-xs tabular-nums; }
+  .viagem-talao > span > span { @apply inline-flex items-center gap-1.5 text-xs font-medium text-[oklch(0.45_0.2_260)] md:justify-center; }
+  .viagem-talao svg { @apply size-3!; }
+  .viagem-estrada { @apply relative mt-1 h-16 shrink-0; }
+  .viagem-carro { @apply absolute bottom-0 left-4 sm:left-6; }
+  .viagem-carro .candongueiro { @apply w-20; }
+  .viagem[data-momento="noite"] .carro-luz { opacity: 0.8; }
+  .viagem-posto { @apply absolute right-4 bottom-0 w-20 sm:right-6 sm:w-24; }
+  .viagem:not(:has(.viagem-chao p)) .historia-longe { @apply bottom-3; }
+  .viagem-chao { @apply relative flex min-h-9 items-center justify-between gap-4 bg-[oklch(0.2_0.08_260)] px-5 text-xs sm:px-6; }
+  .viagem-chao:not(:has(p)) { @apply min-h-3; }
+  .viagem-chao::before, .viagem-feita { content: ""; @apply absolute inset-x-0 top-0 h-1 bg-[oklch(0.5_0.15_259)]; }
+  .viagem-feita { @apply origin-left bg-(--destaque); transform: scaleX(0); }
+
+  /* O código em grande, sempre em fundo claro para o leitor */
+  .talao-codigo { @apply mx-auto w-full max-w-56 overflow-hidden rounded-xl bg-white text-center text-[oklch(0.22_0.075_259)]; }
+  .talao-codigo img { @apply w-full p-3; }
+  .talao-corte { @apply relative border-t border-dashed border-[oklch(0.8_0.05_250)] px-3 pt-3 pb-4 text-xs; }
+  .talao-corte::before, .talao-corte::after { content: ""; @apply absolute -top-2 size-4 rounded-full bg-(--furo); }
+  .talao-corte::before { @apply -left-2; }
+  .talao-corte::after { @apply -right-2; }
+  .talao-letras { @apply my-0.5 text-lg font-bold tracking-tight tabular-nums; }
+  .codigo > div { @apply w-auto gap-4 rounded-2xl; --furo: var(--background); }
+  .codigo footer { @apply justify-center; }
+  .codigo footer .btn { @apply h-10 w-full max-w-80 rounded-lg; }
+  .codigo .talao-codigo { @apply max-w-80 ring-1 ring-[oklch(0.85_0.03_250)]; }
+  .conta-talao { @apply grid grid-cols-[minmax(0,1fr)] gap-2 rounded-xl border bg-card p-4 lg:sticky lg:top-19; --furo: var(--card); }
+  .conta-talao .btn { @apply h-10 w-full px-2 rounded-lg; }
+
+  .conta-talao .talao-codigo { @apply mb-2 ring-1 ring-[oklch(0.85_0.03_250)]; }
+
+  @media (min-width: 64rem) {
+    .conta-grelha.com-talao { @apply grid-cols-[17.5rem_minmax(0,1fr)]; }
+    .com-talao > .conta-talao { grid-row: 1 / span 2; }
+    .com-talao > :not(.conta-talao) { grid-column: 2; }
+  }
+
+  /* ---- O que levar */
+  .levar-barra { @apply mt-3 h-1 overflow-hidden rounded-full bg-border; }
+  .levar-barra span { @apply block h-full origin-left rounded-full bg-(--sinal); transform: scaleX(0); transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s; }
+  [data-completo] .levar-barra span { @apply bg-sucesso; }
+  [data-completo] .quadro-topo p { @apply text-sucesso; }
+  .lista-levar { @apply mt-1 divide-y; }
+  .lista-levar label { @apply relative flex min-h-11 cursor-pointer items-center gap-3 py-2 leading-snug; }
+  .lista-levar input { @apply absolute size-5 cursor-pointer opacity-0; }
+  .levar-caixa { @apply grid size-5 shrink-0 place-items-center rounded-md border border-input text-primary-foreground transition-colors; }
+  .levar-caixa svg { @apply size-3.5!; stroke-width: 3; transform: scale(0); transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .lista-levar input:checked + .levar-caixa { @apply border-primary bg-primary; }
+  .lista-levar input:checked + .levar-caixa svg { transform: none; }
+  .lista-levar input:focus-visible + .levar-caixa { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .lista-levar label:hover .levar-caixa { @apply border-primary; }
+
+  .atalhos { @apply mt-1 divide-y; }
+  .atalhos a { @apply flex min-h-11 items-center gap-3 py-2 transition-colors; }
+  .atalhos a:hover { @apply text-primary; }
+  .atalhos strong { @apply mr-auto leading-snug font-medium; }
+  .atalhos span { @apply shrink-0 text-sm text-muted-foreground; }
+  .atalhos svg { @apply size-4! shrink-0 text-muted-foreground; }
+
+  .dia-bloco { @apply grid w-13 shrink-0 justify-items-center gap-0.5 rounded-lg bg-accent py-1.5 text-[0.6875rem] leading-tight text-muted-foreground; }
+  .dia-bloco strong { @apply text-lg leading-none font-bold text-foreground tabular-nums; }
+  .agenda-curta { @apply mt-2 grid; }
+  .agenda-curta a { @apply -mx-2 flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-accent/60; }
+  .agenda-curta a > span:nth-child(2) { @apply mr-auto grid min-w-0 gap-0.5; }
+  .agenda-curta a > span:nth-child(2) > span { @apply text-sm text-muted-foreground; }
+  .agenda-curta a > span:nth-child(2) > strong { @apply leading-snug font-medium; }
+  .agenda-curta svg { @apply size-4! shrink-0 text-muted-foreground; }
+  .agenda-curta .badge { @apply max-[24rem]:hidden; }
+
+  /* ---- As minhas marcações: cada uma é uma paragem da estrada */
+  .conta-ferramentas { @apply flex flex-wrap items-end justify-between gap-4; }
+  .conta-ferramentas form { @apply flex items-end gap-3; }
+  .conta-ferramentas form .btn { @apply h-11 rounded-lg px-4 lg:h-10; }
+  .conta-ferramentas .tabs { @apply h-auto! rounded-lg border bg-card p-1; }
+  .conta-ferramentas .tabs a { @apply min-h-9 rounded-md px-4 text-sm lg:min-h-8; }
+  .conta-ferramentas .tabs a[aria-current] { @apply bg-accent! font-semibold text-primary! shadow-none!; }
+  .percurso { @apply relative grid gap-3; }
+  .percurso::before { content: ""; @apply absolute top-6 bottom-6 left-6.5 -ml-px w-0.5 bg-border max-sm:hidden; }
+  .percurso:empty { @apply hidden; }
+  .percurso > li { @apply relative grid gap-2 sm:grid-cols-[3.25rem_1fr] sm:items-start sm:gap-4; }
+  .percurso .dia-bloco { @apply max-sm:flex max-sm:w-auto max-sm:items-baseline max-sm:gap-1.5 max-sm:justify-self-start max-sm:px-3 sm:mt-4; box-shadow: 0 0 0 5px var(--conta-fundo); }
+
+  .percurso .dia-bloco strong { @apply max-sm:text-base; }
+  .percurso article { @apply grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center; }
+  .percurso-titulo { @apply flex flex-wrap items-center gap-2.5; }
+  .percurso-titulo h2 a { @apply underline-offset-4 hover:underline; }
+  .percurso-texto { @apply grid min-w-0 gap-0.5; }
+  .percurso-texto p { @apply flex items-center gap-2 text-sm text-muted-foreground; }
+  .percurso-texto p svg { @apply size-3.5! shrink-0; }
+  .percurso-texto .percurso-hora { @apply font-semibold text-foreground tabular-nums; }
+  .percurso-accoes { @apply grid max-w-sm gap-2; }
+  .sem-marcacoes { @apply grid justify-items-center gap-3 overflow-hidden py-10! text-center; }
+  .sem-marcacoes .candongueiro { @apply w-24; }
+  html:not(.dark) .sem-marcacoes .c-branco { fill: oklch(0.85 0.07 245); }
+  .sem-marcacoes .btn { @apply h-10 rounded-lg px-4; }
+  .feito { @apply flex items-start gap-3; }
+  .feito > svg { @apply mt-0.5 size-6! shrink-0 text-sucesso; }
+  .feito p { @apply mt-0.5 text-sm text-muted-foreground; }
+  .rasto { @apply mt-3 text-sm; }
+  .rasto li { @apply relative pb-3.5 pl-5 last:pb-0; }
+  .rasto li::before { content: ""; @apply absolute top-1.5 left-0 size-2 rounded-full bg-(--sinal); }
+  .rasto li:not(:last-child)::after { content: ""; @apply absolute top-4 bottom-0 left-[3.5px] w-px bg-border; }
+  .rasto span { @apply block text-xs text-muted-foreground tabular-nums; }
+
+  /* ---- Dados pessoais: o cartão que se preenche ao escrever */
+  .pessoas-topo { @apply flex flex-wrap items-end justify-between gap-4; }
+  .pessoas-topo p { @apply mt-1 text-sm text-muted-foreground; }
+  .pessoas { @apply grid gap-3 md:grid-cols-2 xl:grid-cols-3; }
+  .pessoas li { @apply flex items-start gap-3; }
+  .pessoas .conta-iniciais { @apply size-10 shrink-0; }
+  .pessoas li > div:nth-child(2) { @apply mr-auto min-w-0; }
+  .pessoas h2 { @apply wrap-anywhere; }
+  .pessoas p { @apply text-sm text-pretty text-muted-foreground; }
+  .pessoas-accoes { @apply -my-1 -mr-2 flex shrink-0 text-muted-foreground; }
+  .pessoas-accoes .btn { @apply size-11! lg:size-9!; }
+  .pessoas-vazio { @apply grid justify-items-center gap-2 py-10! text-center; }
+  .pessoas-vazio > span { @apply mb-2 grid size-12 place-items-center rounded-full bg-accent text-primary; }
+  .pessoas-vazio p { @apply mb-3 max-w-sm text-sm text-pretty text-muted-foreground; }
+  .cartao-pessoa { @apply relative isolate flex aspect-[1.7] w-full max-w-80 flex-col overflow-hidden rounded-xl bg-[oklch(0.42_0.18_260)] p-5 text-white; }
+  .cartao-sona { @apply absolute -right-8 -bottom-10 -z-10 w-4/5 text-white/20; }
+  .cartao-tipo { @apply text-xs; }
+  .cartao-nome { @apply mt-auto text-lg leading-tight font-semibold tracking-tight wrap-anywhere; }
+  .cartao-numero { @apply mt-0.5 text-sm tracking-wide wrap-anywhere tabular-nums; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .conta-lado:popover-open { animation: gaveta 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+    .viagem-astro { animation: nascer-perto 1.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .viagem-texto > * { animation: chegar 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .viagem-texto > :nth-child(2) { animation-delay: 0.08s; }
+    .viagem-texto > :nth-child(n + 3) { animation-delay: 0.16s; }
+    .viagem-talao { animation: imprimir 1s 0.25s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .viagem-posto .edificio { transform-origin: 50% 100%; animation: brotar 0.7s 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+    .codigo[open] .talao-codigo { animation: imprimir 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+    .com-movimento .cartao-sona .sona-linha { stroke-dasharray: 1; animation: desenhar 3s cubic-bezier(0.5, 0, 0.2, 1); }
+  }
+}
+@keyframes gaveta { from { transform: translateX(100%); } }
+@keyframes nascer-perto { from { transform: translateY(16rem); } }

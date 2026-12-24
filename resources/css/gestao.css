@@ -1,0 +1,801 @@
+/* Backoffice: o mesmo menu e topo da área do utente (conta.css), a recepção e o aparelho de senhas. */
+@layer components {
+  .conta-topo h1 { @apply mr-auto truncate text-base font-semibold tracking-tight; }
+  .conta-cartao a { @apply mt-1.5 flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium hover:bg-accent; }
+  .conta-cartao a + form button { @apply mt-0; }
+  .gestao-nav { @apply -mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-4; scrollbar-width: thin; }
+  .gestao-nav p { @apply px-3 pt-2 pb-1 text-xs text-muted-foreground; }
+  .gestao-nav .conta-nav { @apply mt-0; }
+  .gestao-nav .conta-nav + .conta-nav { @apply mt-2; }
+  @media (min-width: 64rem) {
+    .menu-curto .gestao-nav:not([data-corre]) { overflow: visible; }
+    .menu-curto .gestao-nav[data-corre] span { @apply hidden; }
+    .menu-curto .gestao-nav p { @apply h-0 overflow-hidden p-0; }
+    .menu-curto .gestao-nav .conta-nav + .conta-nav { @apply mt-2 border-t pt-2; }
+  }
+  .gestao-corpo { @apply mx-auto w-full max-w-7xl px-4 py-5 outline-none sm:px-6 lg:px-8 lg:py-6; }
+  .gestao .tabs { @apply h-auto! rounded-lg border bg-card p-1; }
+  .gestao .tabs > :is(a, button) { @apply min-h-9 rounded-md px-3.5 text-sm lg:min-h-8; }
+  .gestao .tabs > [aria-current], .gestao .tabs > [aria-pressed="true"] { @apply bg-accent! font-semibold text-primary! shadow-none!; }
+  /* Mais escuro em vez de transparente: o texto branco continua legível com o rato por cima. */
+  .gestao .btn:is(:not([data-variant]), [data-variant="primary"]):hover { background: color-mix(in oklab, var(--primary) 90%, black); }
+  .gestao .table-container { @apply rounded-xl border bg-card; }
+
+  /* ---- Recepção */
+  .recepcao { @apply grid items-start gap-5 lg:grid-cols-[21rem_minmax(0,1fr)]; }
+  .recepcao > * { @apply grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5; }
+  .recepcao-estado { @apply mb-4 flex min-h-9 flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground; }
+  .recepcao-estado strong { @apply font-semibold text-foreground; }
+  .recepcao-sinal { @apply ml-auto flex items-center gap-2; }
+  .recepcao-sinal::before { content: ""; @apply size-2 rounded-full bg-aviso; }
+  .recepcao-sinal[data-sinal="ligado"]::before { @apply bg-sucesso; }
+  .recepcao-codigo { @apply mt-3 flex items-start gap-2; }
+  .recepcao-codigo .field { @apply flex-1; }
+  .recepcao-codigo .field > label { @apply sr-only; }
+  .recepcao-codigo .field > input { @apply font-medium uppercase placeholder:font-normal placeholder:normal-case; }
+  .recepcao-codigo .btn { @apply size-11 shrink-0 rounded-lg p-0 lg:size-10; }
+  .recepcao-ficha { @apply mt-4 grid gap-3 border-t pt-4 outline-none; }
+  .recepcao-ficha [data-mensagem-situacao] { @apply text-sm font-medium; }
+  .recepcao-ficha dl { @apply grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm; }
+  .recepcao-ficha dt { @apply text-muted-foreground; }
+  .recepcao-ficha .btn { @apply h-11 w-full rounded-lg text-sm; }
+  .recepcao-visto { @apply flex cursor-pointer items-start gap-3 py-1 text-sm; }
+  .recepcao-visto small { @apply block text-xs text-muted-foreground; }
+  .recepcao-presencial { @apply mt-3 grid gap-3; }
+  .recepcao-presencial .field > select { @apply text-ellipsis; }
+
+  .pedidos { @apply grid gap-1 rounded-xl bg-[oklch(0.95_0.035_225)] p-4 text-sm text-[oklch(0.22_0.075_259)] dark:bg-[oklch(0.27_0.06_245)] dark:text-foreground; }
+  .pedidos h2 { @apply text-sm font-semibold; }
+  .pedidos li { @apply flex flex-wrap items-center gap-x-3 gap-y-1 py-1; }
+  .pedidos li > span { @apply mr-auto; }
+  .pedidos .btn { @apply h-10 rounded-lg px-3 text-sm lg:h-8; }
+
+  .fila-topo { @apply flex flex-wrap items-center gap-3; }
+  .fila-topo .field { @apply ml-auto w-full sm:w-56; }
+  .fila-topo .field > label { @apply sr-only; }
+  .fila-lista { @apply mt-3 divide-y; }
+  .fila-lista li { @apply flex items-center gap-4 py-2.5; }
+  .fila-numero { @apply w-14 shrink-0 text-lg font-bold tabular-nums; }
+  .fila-quem { @apply mr-auto min-w-0 text-sm; }
+  .fila-quem strong { @apply mr-2 font-medium; }
+  .fila-quem small { @apply block truncate text-xs text-muted-foreground; }
+  .fila-etiqueta { @apply rounded-full bg-accent px-2 py-0.5 text-xs font-medium whitespace-nowrap text-primary; }
+  .fila-etiqueta[data-falta] { @apply text-destructive; }
+  .fila-tempo { @apply shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums; }
+  .fila-lista .btn { @apply shrink-0 rounded-lg max-lg:min-h-11 max-lg:min-w-11; }
+  .fila-lista .btn[aria-pressed="true"] svg { @apply fill-current text-primary; }
+  .fila-vazia { @apply py-10 text-center text-sm text-muted-foreground; }
+
+  /* ---- Balcão do atendente */
+  .balcao { @apply grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_24rem]; }
+  .balcao > * { @apply min-w-0; }
+  .balcao-sessao { @apply -mr-2 flex gap-1; }
+  .balcao-sessao .btn { @apply h-9 rounded-lg px-2.5 max-lg:h-11; }
+  .balcao-escolha { @apply max-w-2xl; }
+  .balcao-escolha > p { @apply mt-1 text-sm text-muted-foreground; }
+  .balcao-escolha form { @apply mt-4 grid justify-items-start gap-4; }
+  .balcao-escolha form > div { @apply w-full; }
+  .balcao-escolha fieldset { @apply grid grid-cols-2 gap-2 sm:grid-cols-4; }
+  .balcao-escolha fieldset + fieldset { @apply mt-4; }
+  .balcao-escolha legend { @apply mb-2 text-xs text-muted-foreground; }
+  .balcao-escolha label { @apply grid min-w-0 cursor-pointer gap-0.5 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent; }
+  .balcao-escolha label:has(:checked) { @apply border-primary bg-accent text-primary; }
+  .balcao-escolha label:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .balcao-escolha small { @apply truncate text-xs font-normal text-muted-foreground; }
+  .balcao-escolha small[data-livre] { @apply text-sucesso; }
+  .balcao-escolha .btn { @apply h-11 rounded-lg px-5 lg:h-10; }
+
+  .balcao-topo { @apply flex min-h-7 items-baseline justify-between gap-4; }
+  .balcao-fase { @apply text-sm font-medium text-muted-foreground; }
+  .balcao-fase:not([data-fase=""]) { @apply text-primary; }
+  .balcao-fase:not([data-fase=""])::before { content: ""; @apply mr-2 inline-block size-2 rounded-full bg-primary; }
+  .balcao-tempo { @apply text-right text-lg font-semibold tabular-nums; }
+  .balcao-tempo small { @apply ml-2 text-xs font-normal text-muted-foreground; }
+  .balcao-barra { @apply mt-2 h-1 overflow-hidden rounded-full bg-muted; }
+  .balcao-barra span { @apply block h-full origin-left rounded-full bg-primary; transition: transform 1s linear; }
+  .balcao-barra[data-passou] span { @apply bg-aviso; }
+  .balcao-senha { @apply py-5; }
+  .balcao-numero { @apply text-6xl leading-none font-bold tracking-tight tabular-nums; }
+  .balcao-nome { @apply text-lg leading-snug font-semibold; }
+  .balcao-numero:not([hidden]) + .balcao-nome { @apply mt-3; }
+  .balcao-detalhe { @apply mt-0.5 text-sm text-muted-foreground; }
+  .balcao-nota { @apply mt-3 rounded-lg bg-muted px-3 py-2 text-sm whitespace-pre-line empty:hidden; }
+  .balcao-chamadas { @apply mt-4 flex items-center gap-1.5 text-sm text-muted-foreground; }
+  .balcao-chamadas[hidden], .balcao-documentos[hidden] { @apply hidden; }
+  .balcao-chamadas i { @apply size-2 rounded-full bg-input; }
+  .balcao-chamadas i[data-feita] { @apply bg-primary; }
+  .balcao-chamadas span { @apply ml-1.5; }
+  .balcao-documentos { @apply mt-4; }
+  .balcao-documentos legend { @apply mb-1 text-xs text-muted-foreground; }
+  .balcao-documentos label { @apply flex min-h-9 cursor-pointer items-center gap-3 py-1.5 text-sm max-lg:min-h-11; }
+  .balcao-documentos legend + div { @apply grid gap-x-6 sm:grid-cols-2; }
+  .balcao-documentos[data-em-falta] legend + div { @apply sm:grid-cols-1; }
+  .balcao-actual .balcao-documentos label:has(:checked) span { @apply text-muted-foreground line-through; }
+  .balcao-accoes { @apply flex flex-wrap gap-2; }
+  .balcao-accoes .btn { @apply h-10 rounded-lg px-3 text-sm max-lg:h-11; }
+  .balcao-accoes .btn[data-variant="primary"] { @apply h-11 w-full text-base; }
+  .balcao-accoes kbd { @apply ml-1 rounded border border-current/30 px-1.5 font-sans text-xs leading-5 font-normal max-lg:hidden; }
+  .balcao-conta { @apply ml-1 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary tabular-nums; }
+
+  /* ---- Início do gestor */
+  .inicio-topo { @apply flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2; }
+  .inicio-topo h2 { @apply text-base font-semibold tracking-tight first-letter:uppercase; }
+  .inicio-topo form { @apply flex min-w-0 gap-2 max-sm:order-last max-sm:w-full; }
+  .inicio-topo .select { @apply h-11 w-full rounded-lg text-ellipsis sm:w-64 lg:h-9; }
+  .com-js .inicio-topo form .btn { @apply hidden; }
+  .inicio-topo .recepcao-sinal { @apply text-sm text-muted-foreground; }
+  #hoje { @apply mt-4 grid grid-cols-[minmax(0,1fr)] gap-5; }
+
+  .inicio-avisos { @apply rounded-xl border border-l-4 border-l-aviso bg-card px-4 py-3 sm:px-5; }
+  .inicio-avisos h2 { @apply flex items-center gap-2 text-sm font-semibold; }
+  .inicio-avisos h2 svg { @apply text-aviso; }
+  .inicio-avisos li { @apply py-1 text-sm; }
+  .inicio-avisos ul { @apply mt-1; }
+  .inicio-avisos li a, .inicio-avisos li strong { @apply font-medium; }
+  .inicio-avisos li a { @apply mr-1 text-primary underline-offset-4 hover:underline; }
+  .inicio-calmo { @apply flex items-center gap-2 text-sm text-muted-foreground; }
+  .inicio-calmo svg { @apply shrink-0 text-sucesso; }
+
+  .inicio-numeros { @apply grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3 xl:grid-cols-6; }
+  .inicio-numeros > div { @apply bg-card px-4 py-3.5; }
+  .inicio-numeros dt { @apply text-xs text-muted-foreground; }
+  .inicio-numeros dt a { @apply underline-offset-4 hover:text-foreground hover:underline; }
+  .inicio-numeros dd { @apply text-xs text-muted-foreground tabular-nums; }
+  .inicio-numeros .inicio-valor { @apply my-0.5 text-2xl leading-tight font-semibold tracking-tight text-foreground; }
+  .inicio-numeros [data-passou] { @apply font-medium text-destructive; }
+
+  .inicio-grelha { @apply grid items-start gap-5 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]; }
+  .inicio-grelha > * { @apply grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5; }
+  .inicio-grelha .grafico { @apply min-w-[26rem]; }
+  .inicio-lista { @apply mt-2 max-h-96 divide-y overflow-y-auto; }
+  .inicio-lista li { @apply flex min-h-14 items-center gap-3 py-2.5; }
+  .inicio-lista .fila-quem strong { @apply mr-0; }
+  .inicio-balcao { @apply grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-sm font-semibold tabular-nums; }
+  .inicio-balcao[data-estado="atender"] { @apply bg-primary text-primary-foreground; }
+  .inicio-balcao[data-estado="livre"] { @apply bg-accent text-primary; }
+  .inicio-balcao[data-estado="fechado"] { @apply font-normal text-muted-foreground; }
+  .inicio-estado { @apply shrink-0 text-right text-xs font-medium; }
+  .inicio-listas { @apply lg:order-last; }
+  .inicio-lista [data-estado="fechado"] strong { @apply font-normal text-muted-foreground; }
+  .inicio-estado[data-estado="pausa"] { @apply text-aviso; }
+  .inicio-quantos { @apply shrink-0 text-right text-lg font-semibold tabular-nums; }
+  .inicio-quantos small { @apply block text-xs font-normal text-muted-foreground; }
+  .inicio-lista .fila-quem small[data-falta], .inicio-lista small[data-falta] { @apply text-destructive; }
+  @media (prefers-reduced-motion: no-preference) {
+    .com-movimento .inicio-valor[data-mudou] { animation: chegar 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  }
+
+  /* ---- Métricas */
+  .gestao .tabs[hidden], [data-parte][hidden] { @apply hidden; }
+  .metricas-topo { @apply flex flex-wrap items-center gap-x-5 gap-y-3; }
+  .metricas-topo .agenda-estados { @apply m-0 border-0 p-0; }
+  .metricas-filtros { @apply mt-3 flex flex-wrap gap-2; }
+  .metricas-filtros :is(.select, .input, .btn) { @apply h-11 rounded-lg lg:h-9; }
+  .metricas-filtros .select { @apply w-full text-ellipsis sm:w-52; }
+  .metricas-datas { @apply flex items-center gap-2 text-muted-foreground max-sm:w-full; }
+  .metricas-datas .input { @apply w-auto min-w-0 max-sm:flex-1; }
+  .com-js .metricas-filtros [type="submit"] { @apply hidden; }
+  .metricas { @apply mt-4 grid grid-cols-[minmax(0,1fr)] gap-5; }
+  .metricas-destaque { @apply sm:grid-cols-2 xl:grid-cols-4; }
+  .metricas-graficos { @apply grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-2; }
+  .metricas-graficos > * { @apply min-w-0; }
+  .metricas-graficos > div { @apply grid grid-cols-[minmax(0,1fr)] gap-5; }
+  .metricas-graficos .grafico { @apply min-w-[26rem]; }
+  .g-meta { stroke: var(--muted-foreground); }
+
+  .metrica-lista { @apply mt-1 divide-y; }
+  .metrica { @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-2.5; }
+  .metrica dt { @apply row-span-2 text-sm font-medium; }
+  .metrica dt small { @apply block text-xs font-normal text-muted-foreground; }
+  .metrica-valor { @apply text-right text-base font-semibold tabular-nums; }
+  .metrica-notas { @apply flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground tabular-nums; }
+  .metrica .metrica-notas { @apply col-start-2 flex-col items-end; }
+  .metrica-notas > span { @apply inline-flex items-center gap-1 whitespace-nowrap; }
+  .metricas-destaque .metrica-notas > span { @apply whitespace-normal; }
+  .metrica-notas svg, .metricas-tabela td svg { @apply size-3.5! shrink-0; }
+  .metrica-notas [data-tom="bom"] svg { @apply text-sucesso; }
+  .metrica-notas [data-tom="mau"] svg, .metricas-tabela [data-tom="mau"] svg { @apply text-aviso; }
+
+  [data-partes="sim"] h2 { @apply sr-only; }
+  [data-partes] [data-parte] + [data-parte] { @apply mt-6; }
+  [data-partes="sim"] [data-parte] { @apply mt-0!; }
+  [data-partes] .tabs { @apply mb-3 w-fit bg-muted; }
+  .metricas-tabela { @apply relative overflow-x-auto; }
+  .metricas-tabela .table { @apply w-full text-sm; }
+  .metricas-tabela thead th { @apply h-11 p-0 px-3 text-right align-middle text-xs font-medium whitespace-normal text-muted-foreground; }
+  .metricas-tabela thead button { @apply inline-flex min-h-9 cursor-pointer items-center gap-1 text-right hover:text-foreground; }
+  .metricas-tabela thead button::after { content: "↕"; @apply opacity-40; }
+  .metricas-tabela [aria-sort] button { @apply text-foreground; }
+  .metricas-tabela [aria-sort="ascending"] button::after { content: "↑"; @apply opacity-100; }
+  .metricas-tabela [aria-sort="descending"] button::after { content: "↓"; @apply opacity-100; }
+  .metricas-tabela tbody td { @apply px-3 py-2.5 text-right whitespace-nowrap tabular-nums; }
+  .metricas-tabela td > span { @apply inline-flex items-center gap-1; }
+  .metricas-tabela tbody th { @apply py-2.5 pr-3 text-left font-medium whitespace-normal; }
+  .metricas-tabela tbody th small { @apply block text-xs font-normal text-muted-foreground; }
+  .metricas-tabela tbody th a { @apply underline-offset-4 hover:underline; }
+  .metricas-tabela tr > th:first-child { @apply sticky left-0 z-10 min-w-36 bg-card pl-0 text-left; }
+
+  /* ---- Utentes */
+  .utentes-topo { @apply flex flex-wrap items-center gap-x-5 gap-y-3; }
+  .utentes-topo .agenda-pesquisa { @apply mr-0 max-sm:order-none sm:w-96; }
+  .utentes-topo .agenda-estados { @apply m-0 border-0 p-0; }
+  .utentes-lista { @apply divide-y; }
+  .utentes-lista li { @apply relative grid min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2.5 transition-colors hover:bg-accent/50 lg:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,12rem)_5rem_auto] lg:gap-x-4; }
+  .utentes-lista .fila-quem { @apply mr-0; }
+  .utentes-lista .fila-quem a::after { content: ""; @apply absolute inset-0; }
+  .utentes-contacto { @apply truncate max-lg:hidden; }
+  .utentes-lista li > span:not(.conta-iniciais, .relatorio-icone) { @apply max-lg:col-start-2 max-lg:row-start-2; }
+  .utentes-faltas { @apply text-xs whitespace-nowrap text-muted-foreground tabular-nums max-lg:col-start-3 max-lg:row-start-1; }
+  .utentes-faltas[data-tem] { @apply font-medium text-foreground; }
+  .utentes-lista li > svg { @apply text-muted-foreground max-lg:hidden; }
+
+  .utente { @apply grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]; }
+  .utente > div { @apply grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5; }
+  .utente-aviso { @apply grid gap-2; }
+  .utente-aviso > div { @apply flex flex-wrap items-center gap-x-4 gap-y-2 text-sm; }
+  .utente-aviso p { @apply mr-auto wrap-anywhere; }
+  .utente-aviso .btn { @apply rounded-lg max-lg:min-h-11; }
+  .utente-topo { @apply flex items-center gap-3; }
+  .utente-topo > div:not(.agenda-menu) { @apply mr-auto grid min-w-0 gap-1; }
+  .utente-topo .conta-iniciais { @apply size-11 shrink-0 text-sm; }
+  .utente-topo h2 { @apply wrap-anywhere; }
+  .utente-topo > .btn { @apply size-9 shrink-0 rounded-lg p-0 max-lg:size-11; }
+  .agenda-menu > form button { @apply flex min-h-10 w-full cursor-pointer items-center gap-3 text-left; }
+  .utente-numeros { @apply mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-4 sm:grid-cols-4; }
+  .utente-numeros dt, .utente-dados dt { @apply text-xs text-muted-foreground; }
+  .utente-numeros dd { @apply mt-0.5 text-lg leading-tight font-semibold tracking-tight tabular-nums; }
+  .utente-marcacoes { @apply mt-1 divide-y; }
+  .utente-marcacoes li { @apply grid grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 sm:gap-x-4; }
+  .utente-marcacoes .fila-quem { @apply mr-0; }
+  .utente-marcacoes .badge { @apply justify-self-end max-sm:col-start-2 max-sm:row-start-2 max-sm:mt-1 max-sm:justify-self-start; }
+  .utente-marcacoes .fila-quem { @apply max-sm:col-span-2; }
+  .utente-quando { @apply text-sm font-medium tabular-nums; }
+  .utente-quando small { @apply block text-xs font-normal text-muted-foreground; }
+  .utente-nota { @apply col-start-2 -col-end-1 mt-1 flex items-start gap-1.5 text-xs text-muted-foreground; }
+  .utente-nota svg { @apply mt-px size-3.5! shrink-0 text-aviso; }
+  .utente-nota span { @apply min-w-0 wrap-anywhere; }
+  .utente-mais { @apply border-t pt-2; }
+  .utente-mais summary { @apply min-h-9 cursor-pointer content-center text-sm font-medium text-primary; }
+  .utente-dados { @apply mt-3 grid gap-3 text-sm sm:max-lg:grid-cols-2; }
+  .utente-dados dd { @apply wrap-anywhere; }
+  .utente-dados dd a { @apply text-primary underline-offset-4 hover:underline; }
+  .utente-dados dd small { @apply block text-xs text-muted-foreground; }
+
+  /* ---- Relatórios */
+  .relatorios { @apply grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]; }
+  .relatorios-lado { @apply grid min-w-0 gap-4; }
+  .relatorios-lista { @apply divide-y py-1!; }
+  .relatorios-lista summary { @apply -mx-2 flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-accent/50; }
+  .relatorios-lista summary::-webkit-details-marker { @apply hidden; }
+  .relatorios-lista .fila-quem strong { @apply mr-0 block; }
+  .relatorios-lista .fila-quem small { @apply whitespace-normal; }
+  .relatorio-icone { @apply grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary; }
+  .relatorios-lista [open] .relatorio-icone { @apply bg-primary text-primary-foreground; }
+  .relatorio-formatos { @apply shrink-0 text-xs text-muted-foreground max-sm:hidden; }
+  .relatorios-lista summary > svg { @apply shrink-0 text-muted-foreground transition-transform; }
+  .relatorios-lista [open] > summary > svg { @apply rotate-90; }
+  .relatorios-lista form { @apply grid gap-4 pt-2 pb-5 sm:pl-12; }
+  .relatorio-atalhos { @apply -mx-1 flex flex-wrap gap-1; }
+  .relatorio-atalhos[hidden] { @apply hidden; }
+  .relatorio-atalhos button { @apply min-h-8 cursor-pointer rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-accent max-lg:min-h-10; }
+  .relatorio-atalhos [aria-pressed="true"] { @apply bg-accent font-medium text-primary; }
+  .relatorio-campos { @apply grid gap-3 min-[24rem]:grid-cols-2; }
+  .relatorios-lista details, #pedidos { @apply scroll-mt-20; }
+  .relatorio-campos > * { @apply min-w-0; }
+  .relatorio-campos select { @apply w-full text-ellipsis; }
+  .relatorio-botoes { @apply flex flex-wrap gap-2; }
+  .relatorio-botoes .btn { @apply h-11 rounded-lg px-4 max-sm:w-full lg:h-10; }
+  #pedidos small[data-falta] { @apply text-destructive; }
+  .relatorios-aviso { @apply flex gap-2 px-1 text-xs text-muted-foreground; }
+  .relatorios-aviso svg { @apply mt-px shrink-0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .com-movimento .relatorios-lista [open] form { animation: chegar 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  }
+
+  /* ---- Funcionários */
+  .equipa-filtros { @apply mt-4 flex flex-wrap items-center gap-3; }
+  .equipa-filtros .agenda-estados { @apply m-0 border-0 p-0; }
+  .equipa-filtros .agenda-filtros .select, .equipa-filtros .btn { @apply h-11 rounded-lg lg:h-9; }
+  .equipa-filtros .select { @apply max-[23rem]:basis-full!; }
+  .equipa-lugar { @apply truncate max-lg:col-start-2 max-lg:text-xs; }
+  .equipa-lista li > .badge { @apply justify-self-start max-lg:row-start-3!; }
+  .equipa-lista .utentes-faltas { @apply lg:col-start-5 lg:text-right; }
+  .equipa-lista li > svg { @apply lg:col-start-6; }
+  .utentes-lista.equipa-lista li { @apply lg:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,9rem)_6rem_auto]; }
+
+  .equipa-perfil { @apply flex flex-wrap items-center gap-2 text-sm text-muted-foreground; }
+  .equipa-seccao { @apply block! border-b py-5 first:pt-0 last:border-b-0 last:pb-0; }
+  .equipa-campos { @apply mt-3 grid gap-4 sm:grid-cols-2; }
+  .equipa-nota { @apply mt-1 text-xs text-muted-foreground; }
+  .equipa-erro { @apply mt-2 text-sm text-destructive empty:hidden; }
+  .equipa-perfis { @apply mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3; }
+  .equipa-perfis label { @apply flex min-h-13 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent/50 has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring; }
+  .equipa-perfis small { @apply block text-xs font-normal text-muted-foreground; }
+  .equipa-form fieldset:disabled label { @apply cursor-default; }
+  .equipa-lugares-topo { @apply flex flex-wrap items-end gap-3; }
+  .equipa-lugares-topo > div:first-child { @apply mr-auto; }
+  .equipa-lugares-topo .agenda-pesquisa { @apply mr-0 max-sm:order-none sm:w-56; }
+  .equipa-lugares { @apply relative mt-2 -mx-2 max-h-96 divide-y overflow-y-auto px-2; }
+  .equipa-lugares > li > label { @apply flex min-h-11 cursor-pointer items-center gap-3 text-sm; }
+  .equipa-balcoes { @apply flex flex-wrap gap-1.5 pb-3 pl-7; }
+  .equipa-lugares > li:not(:has(> label > input:checked)) > .equipa-balcoes { @apply hidden; }
+  .equipa-balcoes label { @apply relative cursor-pointer; }
+  .equipa-balcoes input { @apply absolute inset-0 cursor-pointer opacity-0; }
+  .equipa-balcoes span { @apply grid min-h-8 place-items-center rounded-full border px-3 text-xs font-medium text-muted-foreground transition-colors max-lg:min-h-10; }
+  .equipa-balcoes :checked + span { @apply border-primary bg-primary text-primary-foreground; }
+  .equipa-balcoes :focus-visible + span { @apply ring-2 ring-ring ring-offset-2 ring-offset-card; }
+  .equipa-enviar { @apply grid justify-items-start gap-2 pt-5; }
+  .equipa-enviar .btn { @apply h-11 rounded-lg px-5 lg:h-10; }
+
+  /* ---- Postos */
+  .agenda-topo > .ml-auto .btn { @apply h-11 rounded-lg lg:h-9; }
+  .equipa-filtros .agenda-pesquisa { @apply mr-0 max-sm:order-none; }
+  .utentes-lista.postos-lista li { @apply lg:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,6rem)_6rem_auto]; }
+  .postos-lista li > .badge { @apply justify-self-start max-lg:row-start-3!; }
+  .postos-lista .utentes-faltas { @apply lg:col-start-5; }
+  .postos-lista li > svg { @apply lg:col-start-6; }
+
+  .posto { @apply grid grid-cols-[minmax(0,1fr)] gap-4; }
+  .posto > .gestao-voltar { @apply -mb-3 justify-self-start; }
+  .posto-pronto { @apply flex flex-wrap items-center gap-x-5 gap-y-2 text-sm; }
+  .posto-pronto ul { @apply m-0 flex flex-wrap gap-x-4 gap-y-1; }
+  .posto-pronto li { @apply flex items-center gap-1.5 text-aviso; }
+  .posto-pronto li[data-feito] { @apply text-sucesso; }
+  .posto-pronto li a { @apply mr-0 text-foreground underline; }
+  .posto-pronto form { @apply ml-auto; }
+  .posto-pronto .btn { @apply rounded-lg max-lg:min-h-11; }
+  .posto-largo { @apply sm:col-span-2; }
+  .posto-topo { @apply flex flex-wrap items-center justify-between gap-3; }
+  .posto-topo small { @apply ml-1 text-sm font-normal text-muted-foreground tabular-nums; }
+  .posto-topo .btn { @apply h-11 rounded-lg lg:h-9; }
+
+  .horario-dia { @apply grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 border-b py-3 sm:grid-cols-[6.5rem_minmax(0,1fr)_auto]; }
+  .horario-dia > div:nth-child(2) { @apply max-sm:order-last max-sm:col-span-2; }
+  .horario-nome { @apply flex min-h-9 items-center gap-2 text-sm font-medium sm:flex-col sm:items-start sm:justify-center sm:gap-0; }
+  .horario-nome small { @apply text-xs font-normal text-muted-foreground tabular-nums; }
+  .horario-dia ul { @apply flex flex-wrap gap-x-5 gap-y-2; }
+  .horario-dia li { @apply flex items-center gap-1.5; }
+  .horario-dia .input { @apply h-11 w-auto rounded-lg lg:h-9; }
+  .horario-dia li .btn { @apply size-9 rounded-lg p-0 text-muted-foreground max-lg:size-11; }
+  .horario-fechado { @apply flex min-h-9 items-center text-sm text-muted-foreground; }
+  .horario-fechado[hidden] { @apply hidden; }
+  .horario-barra { @apply relative mt-2.5 h-1.5 overflow-hidden rounded-full bg-foreground/10 empty:hidden; }
+  .horario-barra span { @apply absolute inset-y-0 rounded-full bg-primary transition-[left,width] duration-300; }
+  .horario-accoes { @apply flex items-center gap-2; }
+  .horario-accoes .btn { @apply h-11 rounded-lg lg:h-9; }
+  .horario-accoes .btn[data-size="icon"] { @apply w-11 p-0 lg:w-9; }
+
+  .posto-categoria { @apply mt-5 text-xs font-medium text-muted-foreground; }
+  .posto-servicos { @apply divide-y border-b; }
+  .posto-servicos li { @apply flex min-h-14 flex-wrap items-center gap-x-4 py-1.5; }
+  .posto-servicos li > label { @apply mr-auto flex min-h-11 min-w-0 cursor-pointer items-center gap-3 text-sm font-medium; }
+  .posto-letra { @apply grid size-7 shrink-0 place-items-center rounded-md bg-accent text-xs font-semibold text-primary; }
+  .posto-limites { @apply flex gap-3 pb-1 max-sm:w-full max-sm:pl-7; }
+  .posto-limites label { @apply grid gap-1 text-xs text-muted-foreground max-sm:flex-1; }
+  .posto-limites .input { @apply h-11 w-full rounded-lg text-foreground sm:w-28 lg:h-9; }
+  .posto-servicos li:not(:has(> label > input:checked)) .posto-limites { @apply hidden; }
+  .posto-servicos .equipa-erro { @apply mb-2 w-full; }
+
+  .posto-balcoes { @apply mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4; }
+  .posto-balcoes li { @apply flex flex-col gap-2 rounded-lg border p-3.5; }
+  .posto-balcoes li > div { @apply mt-auto flex flex-wrap gap-2 pt-1; }
+  .posto-balcoes .btn { @apply rounded-lg max-lg:min-h-11; }
+  .posto-balcoes [data-inactivo], .posto-balcoes li[data-inactivo] { @apply border-dashed; }
+  .posto-numero { @apply flex items-center justify-between gap-2 text-2xl leading-none font-bold tracking-tight wrap-anywhere; }
+  .posto-atende { @apply text-xs text-muted-foreground; }
+
+  .vagas-dias { @apply mt-4 divide-y; }
+  .vagas-dias li { @apply grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3 py-2 text-sm sm:gap-4; }
+  .vagas-dias small { @apply block text-xs text-muted-foreground tabular-nums; }
+  .vagas-dias progress { @apply block h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-foreground/10; }
+  .vagas-dias progress::-webkit-progress-bar { @apply bg-transparent; }
+  .vagas-dias progress::-webkit-progress-value { @apply rounded-full bg-primary; }
+  .vagas-dias progress::-moz-progress-bar { @apply rounded-full bg-primary; }
+  .vagas-n { @apply min-w-16 text-right text-xs text-muted-foreground tabular-nums; }
+  .vagas-gerar { @apply grid gap-3; }
+  .vagas-gerar .btn { @apply w-full justify-self-stretch!; }
+  .vagas-gerar .equipa-nota { @apply mb-1; }
+  .vagas-gerar .balcao-nota { @apply mt-0; }
+
+  .posto-ecra { @apply grid max-w-3xl gap-4; }
+  .posto-explica { @apply max-w-prose text-sm text-muted-foreground; }
+  .posto-novo { @apply grid gap-3 rounded-lg border border-dashed p-4; }
+  .posto-novo[hidden] { @apply hidden; }
+  .posto-ecra .relatorio-botoes form { @apply max-sm:w-full; }
+  .posto-parametros form { @apply mt-4 sm:grid-cols-2; }
+  .posto-parametros form > .btn { @apply sm:col-start-1; }
+
+  .entidades { @apply divide-y; }
+  .entidades li { @apply flex flex-wrap items-center gap-2 py-2.5; }
+  .entidades .fila-quem { @apply max-sm:w-full; }
+  .entidades .btn { @apply rounded-lg max-lg:min-h-11; }
+
+  /* ---- Serviços */
+  .servico-letra { @apply text-sm font-semibold tabular-nums; }
+  .entidades .servico-letra + .fila-quem { @apply w-auto! flex-1; }
+  .servico-documentos { @apply mt-3 grid gap-2; counter-reset: documento; }
+  .servico-documentos:empty { @apply hidden; }
+  .servico-documentos li { @apply flex items-center gap-1; counter-increment: documento; }
+  .servico-documentos li::before { content: counter(documento); @apply w-5 shrink-0 text-xs text-muted-foreground tabular-nums max-sm:hidden; }
+  .servico-documentos .input { @apply h-11 min-w-0 rounded-lg lg:h-9; }
+  .servico-documentos .btn { @apply size-9 shrink-0 rounded-lg p-0 text-muted-foreground max-lg:size-11 max-sm:w-9; }
+  .servico-documentos li:first-child [data-subir] { @apply invisible; }
+  .servico-lado { @apply lg:sticky lg:top-20; }
+  .servico-amostra[hidden] { @apply hidden; }
+  .servico-amostra > div { @apply mt-3 rounded-lg border p-4; }
+  .servico-amostra [data-ver="senha"] { @apply text-3xl leading-none font-bold tracking-tight text-primary tabular-nums; }
+  .servico-amostra [data-ver="nome"] { @apply mt-3 text-sm font-medium wrap-anywhere; }
+  .servico-amostra ul { @apply mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums; }
+  .servico-postos { @apply mt-2 divide-y; }
+  .servico-postos a { @apply flex min-h-11 items-center justify-between gap-3 text-sm font-medium underline-offset-4 hover:underline lg:min-h-10; }
+  .servico-postos svg { @apply shrink-0 text-muted-foreground; }
+
+  /* ---- Bloqueios e feriados */
+  .dia-caixa { @apply grid size-11 shrink-0 content-center justify-items-center rounded-lg bg-accent text-xs leading-none text-primary; }
+  .dia-caixa strong { @apply mb-0.5 text-base leading-none font-semibold tabular-nums; }
+  .fechos { @apply mt-1 divide-y; }
+  .fechos li { @apply grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2.5 lg:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]; }
+  .fechos li:last-child { @apply pb-0; }
+  .fechos .fila-quem { @apply mr-0; }
+  .fechos .fila-quem ~ .fila-quem { @apply max-lg:col-span-2 max-lg:col-start-2; }
+  .fechos li > form { @apply max-lg:col-start-3 max-lg:row-start-1; }
+  .fechos .btn { @apply rounded-lg max-lg:min-h-11; }
+  .fechos .btn[data-size="icon"] { @apply size-9 p-0 text-muted-foreground max-lg:size-11; }
+  .fechos small, .fecho-motivo { @apply wrap-anywhere whitespace-normal; }
+  .fechos.feriados li { @apply grid-cols-[auto_minmax(0,1fr)_auto_auto] gap-x-3; }
+  .feriados .badge { @apply justify-self-start text-primary max-sm:col-start-2 max-sm:row-start-2; }
+  .feriados li > .btn { @apply col-start-4 row-start-1; }
+  .feriados [data-passado] .dia-caixa { @apply bg-muted text-muted-foreground; }
+  .feriados [data-passado] .fila-quem strong { @apply font-normal text-muted-foreground; }
+  .fecho-par { @apply grid gap-5 sm:grid-cols-2 sm:gap-4; }
+  .fecho-atalhos { @apply flex flex-wrap gap-2; }
+  .fecho-atalhos .btn { @apply rounded-full max-lg:min-h-10; }
+  .fecho-afectadas { @apply max-h-56 divide-y overflow-y-auto rounded-lg border px-3 text-sm; }
+  .fecho-afectadas li { @apply py-2; }
+  .fecho-afectadas small { @apply block text-xs text-muted-foreground; }
+  .fecho-afectadas [data-sem] { @apply text-aviso; }
+  .fecho-escolha { @apply mt-4 grid gap-2; }
+  .fecho-escolha legend { @apply mb-2 text-sm font-medium; }
+  .fecho-escolha label { @apply flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent/50 has-checked:border-primary has-checked:bg-accent has-disabled:cursor-default has-disabled:opacity-60; }
+  .fecho-escolha .input { @apply mt-0.5; }
+  .fecho-escolha small { @apply block text-xs font-normal text-muted-foreground; }
+
+  /* ---- Perfis */
+  .perfis { @apply mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]; }
+  .perfis-lista { @apply flex flex-wrap gap-1 lg:sticky lg:top-20 lg:grid; }
+  .perfis-lista a { @apply inline-flex min-h-10 items-center rounded-full border px-3.5 text-sm font-medium transition-colors hover:bg-accent lg:grid lg:min-h-0 lg:rounded-lg lg:border-transparent lg:px-3 lg:py-2; }
+  .perfis-lista small { @apply text-xs font-normal text-muted-foreground max-lg:sr-only; }
+  .perfis-lista [aria-current] { @apply border-primary bg-accent text-primary lg:border-transparent; }
+  .perfis .equipa-perfil { @apply text-sm text-muted-foreground; }
+  .perfis .equipa-perfil a { @apply underline underline-offset-4 hover:text-foreground; }
+  .perfis .utente-topo h2:focus { @apply outline-none; }
+  .perfis-nota { @apply mt-3 text-xs text-muted-foreground; }
+  .perfis-grupo { @apply mt-4 border-t pt-3; }
+  .perfis-grupo legend { @apply float-left mb-1 w-full text-sm font-semibold; }
+  .perfis-grupo legend small { @apply ml-1 text-xs font-normal text-muted-foreground tabular-nums; }
+  .perfis-grupo > div { @apply clear-both grid gap-x-4 sm:grid-cols-2; }
+  .perfis-grupo label { @apply -mx-2 flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm transition-colors hover:bg-accent/60 has-disabled:cursor-default has-disabled:hover:bg-transparent max-lg:min-h-11; }
+  .perfis-grupo label[data-mudada] { @apply bg-accent font-medium; }
+  .perfis-guardar { @apply sticky bottom-3 z-10 mt-4 flex flex-wrap items-center gap-2 rounded-lg border bg-popover p-2 shadow-lg sm:pl-4; }
+  .perfis-guardar[hidden] { @apply hidden; }
+  .perfis-guardar p { @apply mr-auto text-sm font-medium max-sm:w-full max-sm:px-1; }
+  .perfis-guardar .btn { @apply h-11! rounded-lg max-sm:flex-1 lg:h-9!; }
+
+  .perfis-tabela { @apply relative -mx-1 overflow-x-auto px-1; }
+  .perfis-tabela table { @apply w-full border-collapse text-sm; }
+  .perfis-tabela th { @apply text-left font-normal; }
+  .perfis-tabela thead th { @apply pb-2 align-bottom text-xs font-medium text-muted-foreground; }
+  .perfis-tabela thead th:not(:first-child) { @apply w-24 min-w-20 px-1 text-center; }
+  .perfis-tabela thead a { @apply inline-flex min-h-8 items-end justify-center text-foreground underline-offset-4 hover:underline; }
+  .perfis-tabela :is(thead th:first-child, th[scope="row"]) { @apply sticky left-0 min-w-36 bg-card pr-3; }
+  .perfis-tabela th[scope="rowgroup"] { @apply border-t pt-3 pb-1 text-xs font-semibold; }
+  .perfis-tabela th[scope="rowgroup"] span { @apply sticky left-0; }
+  .perfis-tabela th[scope="row"] { @apply py-1.5; }
+  .perfis-tabela td { @apply px-1 py-1.5 text-center text-muted-foreground/50; }
+  .perfis-tabela td svg { @apply mx-auto; }
+  .perfis-tabela [data-tem] { @apply text-primary; }
+
+  /* ---- Mensagens */
+  .modelos { @apply mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-2; }
+  .modelos > :first-child { @apply xl:row-span-2; }
+  .modelos ul { @apply mt-1 divide-y; }
+  .modelos li { @apply flex min-h-14 items-center gap-2 py-2.5; }
+  .modelos .fila-quem { @apply w-auto min-w-0 flex-1; }
+  .modelos-canal { @apply max-sm:sr-only; }
+  .modelos .fila-quem small { @apply whitespace-normal; }
+  .modelos li > a { @apply relative inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-lg border px-3 max-sm:w-11 max-sm:px-0 text-sm font-medium transition-colors hover:border-primary hover:bg-accent hover:text-primary max-lg:min-h-11; }
+  .modelos li > a svg { @apply text-primary; }
+  .modelos li > a small { @apply text-xs font-normal; }
+  .modelos [data-desligada] { @apply border-dashed text-muted-foreground; }
+  .modelos [data-desligada] svg { @apply text-muted-foreground!; }
+  .modelos li > a i { @apply absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-card bg-primary; }
+
+  .modelo { @apply grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:grid-cols-[minmax(0,1fr)_26rem]; }
+  .modelo .equipa-perfil { @apply text-sm text-muted-foreground; }
+  .modelo .utente-topo h2:focus { @apply outline-none; }
+  .modelo-canais { @apply mt-4; }
+  .modelo form#form-modelo { @apply mt-4 grid grid-cols-[minmax(0,1fr)] gap-4; }
+  .modelo .textarea { @apply rounded-lg text-sm leading-relaxed max-lg:text-base; }
+  .modelo #form-modelo > .field .input { @apply h-11 rounded-lg lg:h-9; }
+  .modelo-variaveis legend { @apply mb-2 text-sm font-medium; }
+  .modelo-variaveis > div { @apply flex flex-wrap gap-1.5; }
+  .modelo-variaveis button { @apply inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-left text-xs font-medium transition-colors hover:border-primary hover:bg-accent hover:text-primary max-lg:min-h-10; }
+  .modelo-variaveis svg { @apply size-3! shrink-0 text-primary; }
+  .modelo-variaveis small { @apply font-normal text-muted-foreground; }
+  .modelo-variaveis p { @apply mt-2 text-xs text-muted-foreground; }
+  .modelo-enviar { @apply flex min-h-11 items-center gap-3 border-t pt-4 text-sm; }
+  p.modelo-enviar { @apply text-xs text-muted-foreground; }
+  .modelo-enviar svg { @apply shrink-0; }
+  .modelo .perfis-guardar { @apply mt-0; }
+
+  .modelo-ver { @apply lg:sticky lg:top-20; }
+  .modelo-ver .quadro-topo small { @apply text-xs text-muted-foreground; }
+  .modelo-amostra { @apply mt-3 rounded-xl border bg-background p-4 text-sm wrap-anywhere; }
+  .modelo-remetente { @apply flex items-center gap-2.5; }
+  .modelo-remetente span { @apply grid size-8 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground; }
+  .modelo-assunto { @apply mt-3 border-b pb-3 font-semibold; }
+  .modelo-texto { @apply mt-3 leading-relaxed whitespace-pre-line; }
+  .modelo-texto u { @apply text-primary underline-offset-4; }
+  [data-canal="SMS"] .modelo-texto { @apply mr-6 rounded-2xl rounded-tl-sm bg-accent px-3.5 py-2.5; }
+  .modelo-conta { @apply mt-3 grid gap-1 text-xs text-muted-foreground tabular-nums; }
+  .modelo-conta p:empty { @apply hidden; }
+  .modelo-conta [data-exemplo="aviso"] { @apply text-aviso; }
+  .modelo-teste { @apply mt-4 border-t pt-4; }
+  .modelo-teste .btn { @apply h-11 w-full rounded-lg lg:h-9; }
+  .modelo-teste p { @apply mt-2 text-xs text-muted-foreground; }
+
+  /* ---- Configurações */
+  .config > .perfis-nota { @apply mt-0 mb-4 outline-none; }
+  .config section { @apply border-t py-4 last-of-type:pb-0; }
+  .config section h2 { @apply mb-1 text-sm; }
+  .config-linha { @apply -mx-2 flex min-h-14 items-center gap-2 rounded-lg px-2 py-2 transition-colors; }
+  .config-linha > div:first-child { @apply mr-auto min-w-0; }
+  .config-linha label { @apply text-sm font-medium; }
+  .config-linha p { @apply text-xs text-muted-foreground; }
+  .config-linha[data-mudada] { @apply bg-accent; }
+  .config-linha [data-erro] { @apply text-xs font-medium text-destructive empty:hidden; }
+  .config-linha > .btn { @apply size-9 shrink-0 rounded-lg p-0 text-muted-foreground max-lg:size-11 max-sm:-mr-1 max-sm:w-8; }
+  .config-linha > .btn[hidden] { @apply hidden; }
+  .config-valor { @apply flex shrink-0 items-center gap-2 text-xs text-muted-foreground; }
+  .config-valor .input { @apply h-11 w-18 rounded-lg bg-background text-right font-medium text-foreground tabular-nums lg:h-9; appearance: textfield; }
+  .config-valor .input::-webkit-inner-spin-button { appearance: none; }
+  .config :is(input, button) { @apply scroll-my-28; }
+  .config-valor > span { @apply w-9; }
+  .config-postos { @apply -ml-1 inline-flex text-left min-h-7 cursor-pointer items-center gap-1.5 rounded-md px-1 text-xs font-medium text-primary underline-offset-4 hover:underline max-lg:min-h-11; }
+  .config-postos svg { @apply size-3.5!; }
+  .config-linha .agenda-menu { @apply max-h-72 overflow-y-auto; }
+  .config-linha .agenda-menu strong { @apply ml-auto pl-4 tabular-nums; }
+
+  .config-tempo { @apply mt-4; }
+  .config-tempo li { @apply relative grid gap-0.5 pb-4 pl-5 text-sm last:pb-0; }
+  .config-tempo li::before { content: ""; @apply absolute top-1.5 left-0 size-2 rounded-full bg-primary; }
+  .config-tempo li:not(:last-child)::after { content: ""; @apply absolute top-4 bottom-0 left-[3.5px] w-px bg-border; }
+  .config-tempo time { @apply text-xs text-muted-foreground tabular-nums; }
+  .config-tempo [data-chave="marcacao"] { @apply font-semibold; }
+  .config-tempo [data-chave="marcacao"]::before { @apply -left-0.5 size-3 border-2 border-primary bg-card; }
+  .config-faltas { @apply mt-4 border-t pt-3 text-xs text-muted-foreground; }
+
+  /* ---- Auditoria */
+  .auditoria-filtros .input { @apply h-11 rounded-lg lg:h-9; }
+  .auditoria-filtros .agenda-filtros .select { @apply max-sm:basis-full; }
+  .auditoria-filtros .agenda-filtros .input { @apply max-sm:min-w-0 max-sm:flex-1; }
+  .auditoria > h2 { @apply mt-5 mb-1 text-xs font-medium text-muted-foreground first:mt-0; }
+  .auditoria-registo { @apply mb-4 flex items-center gap-2.5 rounded-lg bg-accent py-1 pr-1 pl-3 text-sm; }
+  .auditoria-registo > svg { @apply shrink-0 text-primary; }
+  .auditoria-registo > span { @apply mr-auto min-w-0 wrap-anywhere; }
+  .auditoria-registo .btn { @apply size-9 shrink-0 rounded-lg p-0 max-lg:size-11; }
+  .auditoria details { @apply border-b last-of-type:border-b-0; }
+  .auditoria summary { @apply -mx-2 grid min-h-14 cursor-pointer list-none grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-2 py-2 transition-colors hover:bg-accent/50 sm:grid-cols-[2.75rem_auto_minmax(0,1.2fr)_minmax(0,1fr)_auto]; }
+  .auditoria summary::-webkit-details-marker { @apply hidden; }
+  .auditoria summary time { @apply text-sm text-muted-foreground tabular-nums; }
+  .auditoria summary .conta-iniciais { @apply max-sm:hidden; }
+  .auditoria summary .fila-quem { @apply mr-0; }
+  .auditoria summary .fila-quem strong { @apply block whitespace-normal; }
+  .auditoria summary > svg { @apply text-muted-foreground transition-transform max-sm:col-start-3 max-sm:row-start-1; }
+  .auditoria [open] > summary > svg { @apply rotate-90; }
+  .auditoria-sobre { @apply min-w-0 truncate text-sm max-sm:col-start-2 max-sm:text-xs max-sm:text-muted-foreground; }
+  .auditoria-sobre small { @apply block text-xs text-muted-foreground max-sm:mr-1 max-sm:inline; }
+  .auditoria-dados { @apply grid gap-2 pt-1 pb-4 text-sm sm:pl-14; }
+  .auditoria-dados dl { @apply divide-y rounded-lg border px-3; }
+  .auditoria-dados dl > div { @apply grid gap-x-4 gap-y-0.5 py-2 sm:grid-cols-[10rem_minmax(0,1fr)]; }
+  .auditoria-dados dt { @apply text-xs leading-5 text-muted-foreground; }
+  .auditoria-dados dd { @apply flex flex-wrap items-start gap-x-2 gap-y-1 leading-5; }
+  .auditoria-dados :is(del, ins) { @apply max-w-full min-w-0 whitespace-pre-line no-underline wrap-anywhere; }
+  .auditoria-dados del { @apply text-muted-foreground line-through; }
+  .auditoria-dados ins { @apply font-medium; }
+  .auditoria-dados dd svg { @apply mt-0.5 shrink-0 text-muted-foreground; }
+  .auditoria-dados > p { @apply text-xs text-muted-foreground wrap-anywhere; }
+  .auditoria-ligacoes { @apply flex flex-wrap gap-x-5; }
+  .auditoria-ligacoes a { @apply inline-flex min-h-8 items-center text-sm font-medium text-primary underline-offset-4 hover:underline max-lg:min-h-11; }
+
+  /* ---- Médicos */
+  .medicos-lista .conta-iniciais { @apply size-9; }
+  .utentes-lista.medicos-lista li { @apply lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,7rem)_auto]; }
+  .medicos-lista li > svg { @apply lg:col-start-5; }
+  .medicos-lista .equipa-lugar { @apply whitespace-normal max-lg:col-span-2; }
+  .medico-foto { @apply mt-3 mb-5 flex items-center gap-4; }
+  .medico-foto .conta-iniciais { @apply size-18 shrink-0; }
+  .medico-foto .conta-iniciais > svg { @apply size-7!; }
+  .medico-foto .btn { @apply h-10 cursor-pointer rounded-lg lg:h-8; }
+  .medico-foto label:focus-within { @apply ring-2 ring-ring ring-offset-2 ring-offset-card; }
+  .medico-foto label { @apply relative; }
+  .servico-postos small { @apply block text-xs font-normal text-muted-foreground; }
+  .servico-postos a[aria-current] { @apply text-primary; }
+  .servico-postos a:has(small) { @apply py-2; }
+  .medico-outra { @apply flex min-h-11 items-center text-sm text-muted-foreground; }
+  .horario-nota { @apply mt-1.5 text-xs text-muted-foreground; }
+
+  /* ---- Agenda */
+  .agenda-topo { @apply flex flex-wrap items-center gap-3; }
+  .agenda-topo > .btn, .agenda-navega .btn, .agenda-navega .select, .agenda-navega .input { @apply h-11 rounded-lg lg:h-9; }
+  .agenda-pesquisa { @apply relative mr-auto min-w-0 max-sm:order-last max-sm:w-full sm:w-72; }
+  .agenda-pesquisa svg { @apply pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground; }
+  .agenda-pesquisa .input { @apply h-11 w-full rounded-lg pl-9 lg:h-9; }
+  .agenda-navega { @apply mt-4 flex flex-wrap items-center gap-3; }
+  .agenda-navega h2 { @apply text-base font-semibold tracking-tight first-letter:uppercase; }
+  .agenda-setas { @apply flex gap-1; }
+  .agenda-setas .btn, .agenda-filtros .btn[data-size="icon"] { @apply w-11 shrink-0 p-0 lg:w-9; }
+  .agenda-filtros { @apply flex flex-wrap gap-2 sm:ml-auto max-sm:w-full; }
+  .agenda-filtros .select { @apply w-auto max-w-56 text-ellipsis max-sm:max-w-none max-sm:min-w-[calc(50%-0.25rem)] max-sm:flex-1; }
+  .agenda-filtros .input { @apply w-auto max-sm:min-w-0 max-sm:flex-1; }
+  .com-js .agenda-filtros [type="submit"] { @apply hidden; }
+
+  .agenda-dias { @apply mt-4 grid grid-cols-7 gap-1 rounded-xl border bg-card p-1.5; }
+  .agenda-dias a { @apply grid min-w-0 justify-items-center rounded-lg py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent; }
+  .agenda-dias strong { @apply text-base leading-6 font-semibold text-foreground tabular-nums; }
+  .agenda-dias small { @apply text-xs tabular-nums; }
+  .agenda-dias [data-hoje] strong { @apply text-primary; }
+  .agenda-dias [aria-current] { @apply bg-primary text-primary-foreground hover:bg-primary; }
+  .agenda-dias [aria-current] strong { @apply text-primary-foreground; }
+
+  .agenda-estados { @apply -mx-1 -mt-1 mb-2 border-b pb-3 flex flex-wrap gap-1; }
+  .agenda-estados a { @apply inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-accent max-lg:min-h-10; }
+  .agenda-estados a span { @apply text-xs tabular-nums; }
+  .agenda-estados [aria-current] { @apply bg-accent font-medium text-primary; }
+
+  .agenda-lista > li:not(.agenda-agora) { @apply relative grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-t py-2.5 sm:grid-cols-[4rem_minmax(0,1fr)_7.5rem_7.5rem]; }
+  .agenda-lista > li:first-child { @apply border-t-0; }
+  .agenda-hora { @apply text-sm font-semibold tabular-nums; }
+  .agenda-hora small { @apply block text-xs font-normal text-muted-foreground; }
+  .agenda-lista .fila-quem { @apply col-start-2 mr-0; }
+  .fila-quem a { @apply font-medium underline-offset-4 hover:underline; }
+  .fila-quem .agenda-codigo { @apply whitespace-normal; }
+  .agenda-codigo span { @apply ml-2 max-sm:ml-0 max-sm:block; }
+  .agenda-lista .fila-quem { @apply sm:grid sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] sm:gap-x-4; }
+  .agenda-lista .fila-quem > small:first-of-type { @apply sm:col-start-1; }
+  .agenda-lista .fila-quem > .agenda-codigo { @apply sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:self-center; }
+  .agenda-codigo span { @apply sm:ml-0 sm:block; }
+  .agenda-lista .badge { @apply col-start-2 row-start-2 justify-self-start sm:col-start-3 sm:row-start-1; }
+  .agenda-accoes { @apply col-start-3 row-start-1 flex items-center justify-end gap-1 sm:col-start-4; }
+  .agenda-accoes .btn { @apply rounded-lg max-lg:min-h-11 max-lg:min-w-11; }
+  .agenda-lista [data-cancelada] .fila-quem { @apply text-muted-foreground line-through; }
+  .agenda-agora { @apply flex items-center gap-3 text-xs font-medium text-primary; }
+  .agenda-agora::after { content: ""; @apply h-px flex-1 bg-primary; }
+  .agenda-agora + li { @apply border-t-0!; }
+  .agenda-menu { @apply fixed m-0 min-w-52 rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-lg; inset: auto; }
+  .agenda-menu > * { @apply flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-sm font-medium hover:bg-accent; }
+  .agenda-menu [data-perigo] { @apply text-destructive; }
+  .gestao-voltar { @apply -mt-1 mb-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground max-lg:min-h-11; }
+  .agenda-pessoa { @apply grid max-w-2xl gap-5; }
+  .agenda-nova { @apply max-w-4xl; }
+  .agenda-quem { @apply flex flex-wrap items-center justify-between gap-3; }
+  .agenda-detalhe { @apply grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]; }
+  .agenda-quando { @apply flex flex-wrap items-center gap-x-6 gap-y-3; }
+  .agenda-quando > div:first-child { @apply border-r pr-6; }
+  .agenda-quando strong { @apply text-3xl leading-tight font-bold tracking-tight tabular-nums; }
+  .agenda-quando p { @apply text-sm text-muted-foreground; }
+  .agenda-quando .badge { @apply ml-auto; }
+  .agenda-dados { @apply mt-5 grid gap-x-8 gap-y-3 border-t pt-5 text-sm sm:grid-cols-2; }
+  .agenda-dados dt { @apply text-xs text-muted-foreground; }
+  .agenda-dados dd { @apply wrap-anywhere whitespace-pre-line; }
+  .agenda-botoes { @apply mt-5 flex flex-wrap items-center gap-2 border-t pt-4; }
+  .agenda-botoes .btn { @apply h-9 rounded-lg max-lg:h-11; }
+  .agenda-botoes .btn[data-size="icon-sm"] { @apply w-9 max-lg:w-11; }
+  .agenda-botoes > div { @apply justify-start; }
+  .agenda-historico { @apply mt-3 grid text-sm; }
+  .agenda-historico li { @apply relative border-l pb-4 pl-5; }
+  .agenda-historico li:last-child { @apply border-transparent pb-0; }
+  .agenda-historico li::before { content: ""; @apply absolute top-1.5 -left-1 size-2 rounded-full bg-input; }
+  .agenda-historico li:first-child::before { @apply bg-primary; }
+  .agenda-historico small { @apply mt-0.5 block text-xs text-muted-foreground; }
+  .agenda-legenda { @apply mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground; }
+  .agenda-legenda p { @apply flex items-center gap-2; }
+  .gestao .ocupacao thead a { @apply grid justify-items-center rounded-lg py-1 text-xs hover:bg-accent; }
+  .gestao .ocupacao thead strong { @apply text-base leading-6 font-semibold text-foreground; }
+  .gestao .ocupacao thead [aria-current] :is(span, strong) { @apply text-primary; }
+  .gestao .ocupacao tfoot :is(td, th) { @apply h-9 text-xs font-medium text-foreground; }
+  .gestao .ocupacao tr > th:first-child { @apply sticky left-0 z-10 bg-card; }
+  .gestao .ocupacao tbody td { @apply h-9; }
+
+  /* ---- Aparelho de senhas: ecrã táctil em pé ou deitado. Aqui os alvos são grandes de propósito. */
+  .aparelho {
+    @apply flex h-dvh flex-col overflow-hidden bg-[oklch(0.982_0.006_245)] text-foreground select-none dark:bg-background;
+    touch-action: manipulation;
+    --u: clamp(0.75rem, min(1.55vw, 2.4vh), 1.6rem);
+    font-size: calc(var(--u) * 1.15);
+  }
+  @media (orientation: portrait) { .aparelho { --u: clamp(0.8rem, min(2.5vw, 1.7vh), 2rem); } }
+  .aparelho > header { @apply flex shrink-0 items-center gap-[1em] px-[4vw] py-[2.2vh]; }
+  .aparelho > header .logo { height: calc(var(--u) * 2.6); }
+  .aparelho > header h1 { @apply ml-auto text-right font-medium; }
+  .aparelho > header time { @apply text-[1.3em] font-semibold tabular-nums; }
+  .aparelho > main { @apply relative min-h-0 flex-1; }
+  .aparelho-ecra { @apply absolute inset-0 flex flex-col gap-[1.4em] overflow-y-auto px-[4vw] py-[1em]; }
+  .aparelho-ecra > :first-child:not(.aparelho-tempo), .aparelho-tempo + * { @apply mt-auto; }
+  .aparelho-ecra > :last-child { @apply mb-auto; }
+  .aparelho-ecra[hidden] { @apply hidden; }
+  .aparelho h2 { @apply text-[2.5em] leading-[1.05] font-bold tracking-[-0.035em] text-balance outline-none; }
+  .aparelho-sub { @apply mt-[0.6em] max-w-[40em] text-[1.1em] text-muted-foreground; }
+  .aparelho-escolhas { @apply grid gap-[1.2em] landscape:grid-cols-2; }
+  .aparelho-escolhas button {
+    @apply grid cursor-pointer gap-[0.4em] rounded-[1.2em] border-2 border-transparent bg-card p-[1.8em] text-left transition active:scale-[0.98];
+    box-shadow: 0 1px 2px oklch(0.2 0.08 260 / 0.12), 0 18px 40px -28px oklch(0.2 0.08 260 / 0.5);
+  }
+  .aparelho-escolhas button:first-child { @apply bg-primary text-primary-foreground; }
+  .aparelho-escolhas svg { @apply mb-[0.6em]; width: 3em !important; height: 3em !important; stroke-width: 1.6; }
+  .aparelho-escolhas strong { @apply text-[1.7em] leading-tight font-bold tracking-tight; }
+  .aparelho-escolhas button:last-child span { @apply text-muted-foreground; }
+  .aparelho-botao { @apply inline-flex min-h-[3.4em] cursor-pointer items-center justify-center gap-[0.6em] rounded-[0.9em] border-2 bg-card px-[1.6em] text-[1.1em] font-semibold transition active:scale-[0.98] disabled:opacity-50; }
+  .aparelho-botao svg { width: 1.3em !important; height: 1.3em !important; }
+  .aparelho-botao[data-forte] { @apply border-primary bg-primary text-primary-foreground; }
+  .aparelho-pe { @apply flex flex-wrap items-center gap-[1em]; }
+  .aparelho-pe > :last-child:not(:first-child) { @apply ml-auto; }
+  .aparelho-codigo { @apply grid items-center gap-[2em] landscape:grid-cols-[1fr_1.35fr]; }
+  .aparelho-casas { @apply mb-[1em] flex justify-center gap-[0.6em]; }
+  .aparelho-casas span { @apply grid h-[2.1em] w-[1.8em] place-items-center rounded-[0.35em] border-2 border-input bg-card text-[1.9em] font-bold; }
+  .aparelho-casas span:not(:empty) { @apply border-primary; }
+  .aparelho-teclas { @apply grid grid-cols-9 gap-[0.4em] portrait:grid-cols-7; }
+  .aparelho-teclas button { @apply grid h-[2.7em] cursor-pointer place-items-center rounded-[0.6em] border bg-card text-[1.15em] font-semibold active:bg-primary active:text-primary-foreground; }
+  .aparelho-teclas button[data-apagar] { @apply col-span-2 bg-accent portrait:col-span-1; }
+  .aparelho-teclas svg { width: 1.2em !important; height: 1.2em !important; }
+  .aparelho-leitor { @apply relative mb-[1em] grid size-[5.5em] place-items-center overflow-hidden rounded-[1.2em] bg-(--marca) text-white; }
+  .aparelho-leitor svg { width: 3.4em !important; height: 3.4em !important; stroke-width: 1.5; }
+  .aparelho-leitor::after { content: ""; @apply absolute inset-x-[1em] top-1/2 h-[3px] rounded-full bg-(--destaque); }
+  .aparelho-servicos { @apply grid gap-[0.8em] landscape:grid-cols-4 portrait:grid-cols-2; }
+  .aparelho-servicos button { @apply flex min-h-[4.7em] w-full cursor-pointer flex-col justify-between gap-[0.6em] rounded-[0.9em] border-2 border-transparent bg-card p-[1em] text-left transition active:scale-[0.98] disabled:cursor-default disabled:bg-muted disabled:text-muted-foreground; box-shadow: 0 1px 2px oklch(0.2 0.08 260 / 0.14); }
+  .aparelho-servicos strong { @apply text-[1.15em] leading-tight font-semibold; }
+  .aparelho-servicos span { @apply text-[0.9em] text-muted-foreground; }
+  .aparelho-resumo { @apply rounded-[1.2em] bg-card p-[1.6em]; box-shadow: 0 1px 2px oklch(0.2 0.08 260 / 0.14); }
+  .aparelho-resumo strong { @apply block text-[1.7em] leading-tight font-bold tracking-tight; }
+  .aparelho-resumo p { @apply mt-[0.3em] text-muted-foreground empty:hidden; }
+  .aparelho-prioridade { @apply flex cursor-pointer items-center gap-[1.1em] rounded-[1.2em] border-2 border-input bg-card p-[1.2em_1.6em]; }
+  .aparelho-prioridade:has(:checked) { @apply border-primary; }
+  .aparelho-prioridade:has(:focus-visible) { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .aparelho-prioridade i { @apply grid size-[2em] shrink-0 place-items-center rounded-[0.5em] border-2 border-input text-primary-foreground; }
+  .aparelho-prioridade i svg { @apply opacity-0; width: 1.3em !important; height: 1.3em !important; }
+  .aparelho-prioridade :checked + i { @apply border-primary bg-primary; }
+  .aparelho-prioridade :checked + i svg { @apply opacity-100; }
+  .aparelho-prioridade strong { @apply block text-[1.1em]; }
+  .aparelho-prioridade small { @apply text-[0.92em] text-muted-foreground; }
+  .aparelho-ecra[data-e="senha"] .aparelho-pe { @apply portrait:justify-center; }
+  .aparelho-senha { @apply grid items-center gap-[2.5em] landscape:grid-cols-[1fr_auto] portrait:justify-items-center portrait:text-center; }
+  .aparelho-numero { @apply text-[8em] leading-none font-bold tracking-[-0.04em] text-primary tabular-nums; font-stretch: 112%; }
+  .aparelho-lugar { @apply mt-[0.4em] text-[1.4em] font-semibold; }
+  .aparelho-qr { @apply w-[15em] rounded-[1.2em] bg-white p-[1em] text-center text-[oklch(0.22_0.075_259)]; }
+  .aparelho-qr img { @apply w-full; }
+  .aparelho-rua { @apply relative h-[12vh] shrink-0 overflow-hidden bg-(--marca) text-white; }
+  .aparelho-rua .historia-longe { overflow: visible; @apply bottom-[3vh] h-[9vh]; }
+  .aparelho-rua::after { content: ""; @apply absolute inset-x-0 bottom-0 h-[3vh] bg-(--marca-funda); }
+  .aparelho-rua .candongueiro { @apply absolute bottom-[2.6vh] left-[4vw] z-10 h-[7.5vh] w-auto; }
+  .aparelho-rua p { @apply absolute right-[4vw] bottom-0 z-10 flex h-[3vh] items-center text-[max(0.75rem,1.7vh)]; }
+  .aparelho-fora { @apply absolute inset-0 z-20 grid place-content-center gap-[0.6em] bg-(--marca-funda) px-[8vw] text-center text-white; }
+  .aparelho-fora[hidden] { @apply hidden; }
+  .aparelho-tempo { @apply absolute inset-x-0 top-0 h-1 origin-left bg-(--sinal); }
+  .aparelho :focus-visible { outline-width: 3px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .aparelho-leitor::after { animation: ler 2.2s ease-in-out infinite alternate; }
+    .aparelho-ecra:not([hidden]) > * { animation: chegar 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .aparelho-ecra:not([hidden]) > :nth-child(2) { animation-delay: 0.06s; }
+    .aparelho-ecra:not([hidden]) > :nth-child(3) { animation-delay: 0.12s; }
+    .aparelho-rua .candongueiro { transition: left 2.4s cubic-bezier(0.45, 0, 0.2, 1); }
+    .balcao-senha[data-nova] { animation: chegar 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+    .balcao-fase[data-fase="CHAMADA"]::before { animation: a-chamar 0.9s ease-in-out infinite alternate; }
+    .fila-lista li[data-novo] { animation: chegar 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  }
+  .aparelho[data-ecra="codigo"] .aparelho-rua .candongueiro, .aparelho[data-ecra="servico"] .aparelho-rua .candongueiro { left: 30vw; }
+  .aparelho[data-ecra="confirmar"] .aparelho-rua .candongueiro { left: 55vw; }
+  .aparelho[data-ecra="senha"] .aparelho-rua .candongueiro { left: 78vw; }
+}
+@keyframes ler { from { transform: translateY(-1.8em); } to { transform: translateY(1.8em); } }
+@keyframes a-chamar { to { opacity: 0.25; transform: scale(0.7); } }

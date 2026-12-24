@@ -1,0 +1,104 @@
+/* Painel da TV (js/fila/painel.js). Todas as medidas saem de --u, um centésimo do ecrã, para se ler a 10 metros em qualquer televisão. */
+@layer components {
+  .painel {
+    --u: min(1vw, 1.78vh);
+    @apply grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-[oklch(0.17_0.05_258)] text-white;
+    font-size: calc(var(--u) * 2);
+  }
+  @media (orientation: portrait) { .painel { --u: min(1.5vw, 0.9vh); } }
+
+  .painel > header { @apply flex items-center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 2) calc(var(--u) * 3); }
+  .painel > header .logo { height: calc(var(--u) * 4); width: auto; }
+  .painel > header h1 { @apply border-l border-white/25 leading-tight font-medium; padding-left: calc(var(--u) * 2); font-size: calc(var(--u) * 2.3); }
+  .painel-tempo { @apply ml-auto flex items-baseline whitespace-nowrap; gap: calc(var(--u) * 1.8); }
+  .painel-tempo span { @apply text-[oklch(0.86_0.035_245)]; font-size: calc(var(--u) * 1.8); }
+  .painel-tempo time { @apply font-bold tracking-[-0.03em] tabular-nums; font-size: calc(var(--u) * 4.6); line-height: 1; }
+  .painel-tempo time small { @apply font-medium tracking-normal text-[oklch(0.79_0.15_222)]; font-size: 0.5em; margin-left: 0.25em; }
+
+  @media (orientation: portrait) { .painel-tempo { @apply flex-col-reverse items-end; gap: calc(var(--u) * 0.4); } }
+
+  .painel > main { @apply grid min-h-0 landscape:grid-cols-[1.95fr_1fr] portrait:grid-rows-[1.1fr_1fr]; gap: calc(var(--u) * 2.4); padding: 0 calc(var(--u) * 3); }
+
+  /* O palco: azul do SIGA, com o talão no meio. */
+  .painel-actual {
+    @apply relative isolate grid min-h-0 place-items-center overflow-hidden;
+    border-radius: calc(var(--u) * 2);
+    background: radial-gradient(120% 130% at 12% 0%, oklch(0.6 0.2 256), oklch(0.5 0.22 261) 55%, oklch(0.4 0.19 262));
+  }
+  .painel-actual[data-vazia] { background: radial-gradient(120% 130% at 12% 0%, oklch(0.36 0.14 260), oklch(0.25 0.09 259) 70%); }
+  .painel-actual[data-vazia] .painel-ondas { display: none; }
+  .painel-ondas { @apply absolute inset-0 -z-10 grid place-items-center; }
+  .painel-ondas i { @apply col-start-1 row-start-1 rounded-full border-white opacity-0; width: calc(var(--u) * 34); height: calc(var(--u) * 34); border-width: calc(var(--u) * 0.35); }
+  .painel [hidden] { display: none; }
+
+  .painel-bilhete { @apply text-[oklch(0.22_0.075_259)]; width: calc(var(--u) * 53); max-width: 90%; filter: drop-shadow(0 calc(var(--u) * 1.6) calc(var(--u) * 2.2) oklch(0.2 0.12 262 / 0.5)); }
+  .painel-senha, .painel-destino { @apply bg-white; --r: calc(var(--u) * 1.5); }
+  .painel-senha { @apply text-center; border-radius: calc(var(--u) * 1.8) calc(var(--u) * 1.8) 0 0; padding: calc(var(--u) * 1.8) calc(var(--u) * 2) calc(var(--u) * 1.4);
+    mask: radial-gradient(circle at 0 100%, transparent var(--r), black calc(var(--r) + 0.5px)) left / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, transparent var(--r), black calc(var(--r) + 0.5px)) right / 51% 100% no-repeat; }
+  .painel-senha p:first-child { @apply font-semibold; font-size: calc(var(--u) * 2.4); line-height: 1.1; }
+  .painel-numero { @apply font-extrabold whitespace-nowrap tracking-[-0.045em] tabular-nums; font-size: calc(var(--u) * 17.5); line-height: 0.98; font-stretch: 110%; }
+  .painel-numero span { @apply inline-block; }
+  .painel-destino { @apply relative flex items-center justify-center; gap: calc(var(--u) * 1.8); margin-top: -1px; border-radius: 0 0 calc(var(--u) * 1.8) calc(var(--u) * 1.8); padding: calc(var(--u) * 1.7) calc(var(--u) * 2) calc(var(--u) * 1.9);
+    mask: radial-gradient(circle at 0 0, transparent var(--r), black calc(var(--r) + 0.5px)) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent var(--r), black calc(var(--r) + 0.5px)) right / 51% 100% no-repeat; }
+  .painel-destino::before { content: ""; @apply absolute top-0 border-[oklch(0.8_0.04_250)]; inset-inline: calc(var(--u) * 2.4); border-top-width: calc(var(--u) * 0.3); border-top-style: dashed; }
+  .painel-balcao { @apply font-bold tracking-[-0.03em] text-[oklch(0.52_0.21_260)]; font-size: calc(var(--u) * 5.4); line-height: 1.05; }
+  .painel-seta { @apply grid shrink-0 place-items-center rounded-full bg-[oklch(0.52_0.21_260)] text-white; width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); }
+  .painel-seta svg { width: 58% !important; height: 58% !important; stroke-width: 2.6; }
+
+  /* Sem ninguém a ser chamado: o que fazer, e o endereço para marcar a próxima. */
+  .painel-espera { @apply flex w-full items-center justify-between; gap: calc(var(--u) * 4); padding: calc(var(--u) * 4.5); }
+  .painel-espera h2 { @apply font-bold tracking-[-0.035em] text-balance; font-size: calc(var(--u) * 5.2); line-height: 1.05; }
+  .painel-espera p { @apply text-[oklch(0.9_0.03_245)]; margin-top: calc(var(--u) * 1.8); max-width: 24em; font-size: calc(var(--u) * 2.1); line-height: 1.4; }
+  .painel-espera figure { @apply shrink-0 bg-white text-center text-[oklch(0.22_0.075_259)]; width: calc(var(--u) * 17); border-radius: calc(var(--u) * 1.6); padding: calc(var(--u) * 1.2) calc(var(--u) * 1.2) calc(var(--u) * 1.5); }
+  .painel-espera img { @apply w-full; }
+  .painel-espera figcaption { @apply leading-tight font-semibold; font-size: calc(var(--u) * 1.7); }
+
+  .painel-anteriores { @apply flex min-h-0 flex-col overflow-hidden; }
+  .painel-anteriores h2 { @apply leading-tight font-semibold; font-size: calc(var(--u) * 2); padding-bottom: calc(var(--u) * 1.1); }
+  .painel-anteriores ol { @apply grid min-h-0 flex-1 grid-rows-6; gap: calc(var(--u) * 0.7); }
+  .painel-anteriores li { @apply flex min-h-0 items-center justify-between bg-white/8; gap: calc(var(--u) * 1.5); border-radius: calc(var(--u) * 1); padding: 0 calc(var(--u) * 1.6); }
+  .painel-anteriores li strong { @apply font-bold tracking-[-0.03em] tabular-nums; font-size: calc(var(--u) * 3.3); line-height: 1; }
+  .painel-anteriores li span { @apply text-right text-[oklch(0.88_0.035_245)]; font-size: calc(var(--u) * 1.8); line-height: 1.15; }
+  /* Outra senha que também está a chamar neste momento. */
+  .painel-anteriores li[data-activa] { @apply bg-[oklch(0.79_0.15_222)] text-[oklch(0.2_0.075_259)]; }
+  .painel-anteriores li[data-activa] span { @apply font-semibold text-inherit; }
+  .painel-anteriores > p { @apply text-[oklch(0.86_0.035_245)]; font-size: calc(var(--u) * 1.8); }
+
+  /* A rua: a carrinha atravessa-a uma vez por minuto. */
+  .painel-rua { @apply relative overflow-hidden; height: calc(var(--u) * 9.6); }
+  .painel-rua .historia-longe { overflow: visible; @apply fill-[oklch(0.31_0.12_260)]; bottom: calc(var(--u) * 3.6); height: max(calc(var(--u) * 5.4), 6.2vw); }
+  .painel-rua .candongueiro { @apply absolute left-0 z-10 w-auto; bottom: calc(var(--u) * 3.35); height: calc(var(--u) * 4); }
+  .painel-chao { @apply absolute inset-x-0 bottom-0 flex items-center justify-between bg-[oklch(0.13_0.04_258)]; gap: calc(var(--u) * 3); height: calc(var(--u) * 3.6); padding: 0 calc(var(--u) * 3); font-size: calc(var(--u) * 1.75); border-top: calc(var(--u) * 0.22) solid oklch(0.79 0.15 222); }
+  .painel-chao [data-sem-ligacao] { @apply rounded-full bg-[oklch(0.84_0.16_84)] font-semibold whitespace-nowrap text-[oklch(0.25_0.06_70)]; padding: 0.15em 0.9em; }
+
+  /* O aviso inicial também se lê de longe, numa televisão grande. */
+  .painel .dialog > form { width: max(20rem, calc(var(--u) * 38)); max-width: calc(100vw - 2rem); font-size: max(1rem, calc(var(--u) * 1.5)); padding: 1.8em; gap: 1.2em; border-radius: 1.1em; }
+  .painel .dialog h2 { font-size: 1.6em; line-height: 1.15; }
+  .painel .dialog :is(p, label) { font-size: 1em; }
+  .painel .dialog .btn { height: auto; padding: 0.7em 1.8em; font-size: 1em; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .painel-actual.a-chamar .painel-ondas i { animation: painel-onda 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) 4; }
+    .painel-actual.a-chamar .painel-ondas i:nth-child(2) { animation-delay: 0.5s; }
+    .painel-actual.a-chamar .painel-ondas i:nth-child(3) { animation-delay: 1s; }
+    .painel-actual.a-chamar .painel-bilhete { animation: painel-talao 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards, painel-atencao 1.2s ease-in-out 1s 3; }
+    .painel-actual.a-chamar .painel-numero span { animation: painel-letra 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s backwards; }
+    .painel-actual.a-chamar .painel-numero span:nth-child(2) { animation-delay: 0.43s; }
+    .painel-actual.a-chamar .painel-numero span:nth-child(3) { animation-delay: 0.51s; }
+    .painel-actual.a-chamar .painel-numero span:nth-child(n + 4) { animation-delay: 0.59s; }
+    .painel-seta svg { animation: painel-seta 1.4s ease-in-out infinite; }
+    .painel-anteriores li[data-novo] { animation: painel-linha 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .painel-anteriores li[data-activa] { animation: painel-brilho 1.2s ease-in-out infinite alternate; }
+    .painel-rua .candongueiro { animation: painel-viagem 60s linear infinite; }
+    .painel-chao [data-mensagens] { transition: opacity 0.4s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .painel-chao [data-mensagens][data-sai] { @apply opacity-0; transform: translateY(0.6em); }
+  }
+}
+@keyframes painel-onda { from { opacity: 0.55; transform: scale(0.7); } to { opacity: 0; transform: scale(2.3); } }
+@keyframes painel-talao { from { transform: translateY(-120%) rotate(-3deg); } }
+@keyframes painel-atencao { 50% { transform: scale(1.035); } }
+@keyframes painel-letra { from { opacity: 0; transform: translateY(0.35em); } }
+@keyframes painel-seta { 50% { transform: translateX(14%); } }
+@keyframes painel-linha { from { opacity: 0; transform: translateX(12%); } }
+@keyframes painel-brilho { to { background-color: oklch(0.88 0.11 215); } }
+@keyframes painel-viagem { from { transform: translateX(-120%); } to { transform: translateX(calc(100vw + 20%)); } }

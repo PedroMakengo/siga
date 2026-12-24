@@ -1,0 +1,619 @@
+@import "tailwindcss" source("../../app/Views");
+@import "basecoat-css";
+@import "./site.css";
+@import "./conta.css";
+@import "./marcar.css";
+@import "./gestao.css";
+@import "./painel.css";
+@source "../../public/assets/js/core";
+
+/* Archivo, de Omnibus-Type (SIL OFL). A mesma letra serve texto e títulos: nestes, mais larga. */
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+/* Tema do SIGA: os azuis do logótipo. --destaque é o ciano (com letra escura por cima); --sinal, o que se desenha sobre o fundo da página.
+   Para mudar de marca, basta trocar estes valores e as imagens do logótipo (resources/img/logo-original.webp). */
+:root {
+  --radius: 0.625rem;
+  --foreground: oklch(0.22 0.07 259);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --muted: oklch(0.968 0.008 245);
+  --accent: oklch(0.955 0.018 245);
+  --secondary: oklch(0.955 0.018 245);
+  --border: oklch(0.9 0.014 250);
+  --input: oklch(0.83 0.02 250);
+  --destructive: oklch(0.505 0.213 27.5);
+  --primary: oklch(0.52 0.21 260);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.57 0.23 260);
+  --muted-foreground: oklch(0.42 0.032 254);
+  --sucesso: oklch(0.45 0.11 155);
+  --aviso: oklch(0.5 0.11 70);
+  --marca: oklch(0.33 0.14 261);
+  --marca-funda: oklch(0.22 0.075 259);
+  --destaque: oklch(0.79 0.15 222);
+  --sinal: oklch(0.57 0.23 260);
+}
+
+.dark {
+  --background: oklch(0.17 0.05 259);
+  --foreground: oklch(0.965 0.008 245);
+  --card: oklch(0.215 0.06 259);
+  --popover: oklch(0.215 0.06 259);
+  --muted: oklch(0.215 0.06 259);
+  --accent: oklch(0.29 0.045 254);
+  --secondary: oklch(0.29 0.045 254);
+  --border: oklch(0.34 0.04 254);
+  --input: oklch(0.42 0.045 254);
+  --destructive: oklch(0.704 0.191 22.216);
+  --muted-foreground: oklch(0.76 0.025 248);
+  --primary: oklch(0.77 0.13 232);
+  --primary-foreground: oklch(0.2 0.045 256);
+  --ring: oklch(0.68 0.13 245);
+  --sucesso: oklch(0.78 0.13 155);
+  --aviso: oklch(0.82 0.13 80);
+  --marca: oklch(0.33 0.14 261);
+  --sinal: var(--destaque);
+  --marca-funda: oklch(0.14 0.05 259);
+}
+
+@theme {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-sucesso: var(--sucesso);
+  --color-aviso: var(--aviso);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .dark .grafico,
+  .dark .ocupacao,
+  .dark .ocupacao-legenda,
+  .dark .g-serie-0,
+  .dark .g-serie-1,
+  .dark .g-serie-2,
+  .dark .g-serie-3 {
+    --s0: #338ced;
+    --s1: #e76624;
+    --s2: #00a888;
+    --s3: #d28e05;
+    --c0: #0e3d7e;
+    --c1: #1757ac;
+    --c2: #2370cd;
+    --c3: #519ced;
+    --c4: #b6d5f8;
+  }
+  /* Sem erro, não ocupa espaço no campo */
+  [data-erro]:empty {
+    display: none;
+  }
+
+  .contentor {
+    @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8 lg:px-12;
+  }
+
+  /* ---- Marca */
+  .titulo {
+    @apply leading-[1.02] font-bold tracking-[-0.035em] text-balance;
+    font-stretch: 108%;
+  }
+  .marca {
+    @apply flex items-center gap-2.5;
+  }
+  .logo {
+    @apply h-9 w-auto shrink-0;
+  }
+  .logo-claro,
+  .dark .logo-normal {
+    @apply hidden;
+  }
+  .dark .logo-claro {
+    @apply block;
+  }
+  .pagina-estreita > * {
+    @apply max-w-3xl;
+  }
+  .sona { overflow: visible; }
+  .sona-linha { stroke-width: 1.6; }
+  .sona-pontos { stroke-width: 4; }
+
+  /* ---- Site público (o resto está em site.css) */
+  .seccao {
+    @apply py-16 sm:py-24;
+  }
+  .ligacao-seta {
+    @apply inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline;
+  }
+  .ligacao-seta svg {
+    @apply transition-transform;
+  }
+  .ligacao-seta:hover svg {
+    @apply translate-x-1;
+  }
+  .btn.btn-claro {
+    @apply h-12 border-white bg-white px-7 text-base font-semibold text-[oklch(0.22_0.075_259)] hover:bg-[oklch(0.94_0.03_245)];
+  }
+
+  /* ---- Entrada do site */
+  .entrada-lado {
+    @apply relative overflow-hidden bg-(--marca) text-white;
+  }
+
+  .mapa {
+    @apply mx-auto w-full max-w-lg;
+  }
+  .mapa-pontos {
+    fill: none;
+    stroke: color-mix(in oklab, var(--primary) 38%, var(--background));
+    stroke-width: 4.2;
+    stroke-linecap: round;
+  }
+  .mapa-halo { fill: var(--background); }
+  .mapa-posto { fill: var(--sinal); }
+  .mapa text {
+    fill: var(--foreground);
+    stroke: var(--background);
+    stroke-width: 5;
+    paint-order: stroke;
+    stroke-linejoin: round;
+    font: 700 11px var(--font-sans);
+  }
+
+  .lista-cartoes {
+    @apply grid gap-3;
+  }
+  .lista-cartoes > li > a {
+    @apply flex h-full items-center gap-4 rounded-2xl border bg-card p-5 tracking-tight transition-colors hover:border-primary hover:bg-accent sm:p-6;
+  }
+  .ponto-estado {
+    @apply mr-2 inline-block size-2.5 rounded-full border-2 border-muted-foreground;
+  }
+  .ponto-estado[data-aberto] {
+    @apply border-sucesso bg-sucesso;
+  }
+
+  /* ---- Entrar e criar conta */
+  .entrada {
+    @apply grid min-h-dvh lg:grid-cols-[5fr_7fr];
+  }
+  .entrada-lado {
+    @apply hidden h-dvh flex-col justify-end p-12 lg:sticky lg:top-0 lg:flex;
+  }
+  .entrada-titulo {
+    @apply text-[clamp(2.5rem,4.2vw,4.25rem)] leading-[0.96] font-bold tracking-[-0.045em] text-balance;
+  }
+  .entrada-coluna {
+    @apply flex min-w-0 flex-col px-5 sm:px-8 lg:px-12;
+  }
+  .entrada-topo {
+    @apply flex h-16 shrink-0 items-center justify-between;
+  }
+  .entrada-topo .logo {
+    @apply h-10;
+  }
+  .entrada-corpo {
+    @apply m-auto w-full max-w-md pt-2 pb-6;
+  }
+  .entrada-corpo :is(.field, .campo-senha) > :is(input, select):not([type="checkbox"]) {
+    @apply h-12! w-full rounded-xl;
+  }
+  .entrada-corpo [type="submit"] {
+    @apply h-13 rounded-xl text-base font-semibold;
+  }
+  /* O erro toma o lugar da ajuda, para o formulário não crescer */
+  .entrada-abre {
+    @apply mb-8;
+  }
+  .entrada-corpo .field:has([data-erro]:not(:empty)) > p {
+    @apply hidden;
+  }
+
+  /* Criar conta, por etapas */
+  .registo {
+    @apply grid gap-5;
+  }
+  .registo-topo {
+    @apply flex items-baseline justify-between gap-4 font-medium;
+  }
+  .registo-topo p {
+    @apply text-sm text-muted-foreground;
+  }
+  .registo fieldset {
+    @apply grid min-w-0 gap-5;
+  }
+  .registo legend {
+    @apply mb-5 text-3xl;
+  }
+  .registo:has([data-anterior]:not([hidden])) > p:last-child {
+    @apply hidden;
+  }
+  .entrada-corpo section[tabindex] {
+    @apply outline-none;
+  }
+  .registo-senha {
+    @apply relative;
+  }
+  .registo-par {
+    @apply grid grid-cols-[6fr_5fr] items-start gap-3;
+  }
+  .registo-botoes {
+    @apply flex gap-3;
+  }
+  .registo-botoes .btn {
+    @apply h-13 rounded-xl px-6 text-base;
+  }
+  .registo-botoes [type="submit"] {
+    @apply flex-1;
+  }
+  .etapas {
+    @apply relative pt-9;
+  }
+  .etapas ol {
+    @apply grid grid-cols-4 text-center text-xs text-muted-foreground min-[22rem]:text-sm;
+  }
+  .etapas li {
+    @apply relative border-t-4 border-border pt-2;
+    transition: border-color 0.5s;
+  }
+  .etapas li[data-feito] {
+    @apply border-(--sinal);
+  }
+  .etapas li[aria-current] {
+    @apply font-semibold text-foreground;
+  }
+  .etapas-carro {
+    @apply absolute top-0 left-[12.5%] w-16 -translate-x-1/2;
+  }
+  .etapas-carro .candongueiro {
+    @apply h-9 w-16;
+  }
+  .forca {
+    @apply absolute top-0 right-0 flex h-5 items-center gap-2 text-sm text-muted-foreground;
+  }
+  .forca-barra {
+    @apply h-1.5 w-16 rounded;
+    background: linear-gradient(var(--nivel, transparent) 0 0) no-repeat 0 0 / var(--cheia, 0%) 100% var(--muted);
+    transition: background-size 0.4s;
+  }
+  .forca-barra[data-nivel="fraca"] {
+    --nivel: var(--destructive);
+    --cheia: 33%;
+  }
+  .forca-barra[data-nivel="media"] {
+    --nivel: var(--color-aviso);
+    --cheia: 66%;
+  }
+  .forca-barra[data-nivel="forte"] {
+    --nivel: var(--color-sucesso);
+    --cheia: 100%;
+  }
+
+  .campo-senha {
+    @apply relative;
+  }
+  .campo-senha input {
+    @apply w-full pr-12;
+  }
+  .campo-senha input::-ms-reveal {
+    @apply hidden;
+  }
+  .campo-senha button {
+    @apply absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground;
+  }
+  .campo-senha button:not([data-visivel]) svg:last-child,
+  .campo-senha button[data-visivel] svg:first-child {
+    @apply hidden;
+  }
+
+  /* Entrar e criar conta cabem sempre no ecrã, sem scroll */
+  @media (max-height: 45rem) {
+    .entrada-abre {
+      @apply mb-4;
+    }
+    .entrada-topo {
+      @apply h-14;
+    }
+    .entrada-corpo {
+      @apply pt-0 pb-2;
+    }
+    .entrada-corpo :is(.field, .campo-senha) > :is(input, select):not([type="checkbox"]) {
+      @apply h-11!;
+    }
+    .entrada-corpo :is([type="submit"], .registo-botoes .btn) {
+      @apply h-12;
+    }
+    .entrada-corpo form,
+    .registo fieldset {
+      @apply gap-3!;
+    }
+    .registo legend {
+      @apply mb-3 text-2xl;
+    }
+    .entrada-corpo .field {
+      @apply gap-1.5;
+    }
+  }
+  @media (max-height: 45rem) {
+    .entrada-dispensa {
+      @apply hidden!;
+    }
+  }
+  @media (max-height: 42rem) {
+    .entrada-corpo form,
+    .registo fieldset {
+      @apply gap-2.5!;
+    }
+    .entrada-corpo .field {
+      @apply gap-1;
+    }
+    .entrada-corpo :is([type="submit"], .registo-botoes .btn) {
+      @apply h-11;
+    }
+    .registo legend {
+      @apply mb-2;
+    }
+    .entrada-abre {
+      @apply mb-2;
+    }
+    .entrada-corpo [data-campo] label:has([type="checkbox"]) {
+      @apply py-1 leading-tight;
+    }
+    .etapas {
+      @apply pt-7;
+    }
+    .etapas-carro .candongueiro {
+      @apply h-7 w-14;
+    }
+    .etapas li {
+      @apply pt-1;
+    }
+  }
+  /* Telemóvel pequeno numa clínica: há mais um consentimento, e a etapa já está escrita em cima */
+  @media (max-height: 36rem) and (max-width: 34rem) {
+    .registo:has([name="consente_saude"]) .etapas {
+      @apply hidden;
+    }
+  }
+  /* Telemóvel deitado ou janela muito baixa: dois campos por linha */
+  @media (max-height: 35rem) and (min-width: 34rem) {
+    .entrada-corpo {
+      @apply max-w-3xl;
+    }
+    .entrada-corpo form:not(.registo):has(.field ~ .field),
+    .registo fieldset {
+      @apply grid-cols-2 items-start gap-x-6!;
+    }
+    .entrada-topo {
+      @apply h-12;
+    }
+    .entrada-topo .logo {
+      @apply h-8;
+    }
+    .entrada-abre h1 {
+      @apply text-xl;
+    }
+    .registo legend {
+      @apply sr-only;
+    }
+    .registo :is([data-campo="aceita_termos"], [data-campo="consente_saude"]) {
+      @apply col-span-2;
+    }
+    .etapas {
+      @apply hidden;
+    }
+  }
+  .tabs a:not([aria-current="page"], [aria-selected="true"]) {
+    color: var(--muted-foreground);
+  }
+  .marcacao-cartao {
+    @apply rounded-2xl border bg-card p-5;
+  }
+
+  /* Alvos de toque de 44 px em ecrãs tácteis (SDD 07 §7.7) */
+  @media (pointer: coarse) {
+    .btn:not([data-size]),
+    .field > :is(input, select) {
+      min-height: 2.75rem;
+    }
+  }
+
+  /* Calendário de marcação */
+  .calendario {
+    @apply mt-3 w-full table-fixed border-separate border-spacing-1 text-center text-sm;
+  }
+  .calendario[aria-busy="true"],
+  [data-horas][aria-busy="true"] {
+    @apply opacity-50;
+  }
+  .calendario th {
+    @apply py-1 font-normal text-muted-foreground;
+  }
+  .calendario abbr {
+    @apply no-underline;
+  }
+  .calendario td > button {
+    @apply h-10 w-full rounded-md border border-primary font-medium tabular-nums hover:bg-accent;
+  }
+  .calendario td > button[aria-disabled="true"] {
+    @apply cursor-help border-transparent font-normal text-muted-foreground;
+  }
+  .calendario td > button:is([data-estado="esgotado"], [data-estado="limite_semanal"]) {
+    @apply line-through;
+  }
+  .calendario td > button[aria-pressed="true"],
+  .grelha-horas > .btn[aria-pressed="true"] {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+  .calendario-dia {
+    @apply font-semibold first-letter:uppercase;
+  }
+  .calendario-periodo {
+    @apply mt-4 mb-2 text-sm text-muted-foreground;
+  }
+  [data-horas] > p {
+    @apply mt-4;
+  }
+  .grelha-horas {
+    @apply grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2;
+  }
+  .grelha-horas > .btn {
+    @apply h-auto min-h-11 flex-col gap-0 py-1 tabular-nums;
+  }
+  .grelha-horas small {
+    @apply text-xs font-normal;
+  }
+
+  /* Gráficos em SVG (Grafico.php). Cores validadas para daltonismo e contraste nos dois temas */
+  .grafico {
+    @apply max-w-3xl min-w-[30rem];
+    --s0: #257de0;
+    --s1: #f47230;
+    --s2: #00b894;
+    --s3: #f2a600;
+    --c0: #cce3fd;
+    --c1: #9dc8f7;
+    --c2: #519ced;
+    --c3: #2370cd;
+    --c4: #0f4a96;
+  }
+  .g-serie-0 { fill: var(--s0, #257de0); }
+  .g-serie-1 { fill: var(--s1, #f47230); }
+  .g-serie-2 { fill: var(--s2, #00b894); }
+  .g-serie-3 { fill: var(--s3, #f2a600); }
+  .g-linha-0 { stroke: var(--s0); }
+  .g-linha-1 { stroke: var(--s1); }
+  .g-calor-0 { fill: var(--c0); }
+  .g-calor-1 { fill: var(--c1); }
+  .g-calor-2 { fill: var(--c2); }
+  .g-calor-3 { fill: var(--c3); }
+  .g-calor-4 { fill: var(--c4); }
+  .g-vazio { fill: var(--muted); }
+  .g-grelha { stroke: var(--border); }
+  .g-ponto { stroke: var(--background); stroke-width: 2px; }
+  .g-texto { fill: var(--muted-foreground); font-family: var(--font-sans); }
+  .g-zona { pointer-events: all; }
+  .g-zona:hover { fill: var(--foreground); fill-opacity: 0.06; }
+  .dica {
+    @apply pointer-events-none fixed top-0 left-0 z-50 rounded-md border bg-popover px-3 py-2 text-sm whitespace-pre-line text-popover-foreground shadow-md;
+  }
+  .dica::first-line {
+    font-weight: 600;
+  }
+
+  /* Ocupação da agenda, por hora e dia. Usa a escala dos gráficos */
+  .ocupacao,
+  .ocupacao-legenda {
+    --c0: #cce3fd;
+    --c1: #9dc8f7;
+    --c2: #519ced;
+    --c3: #2370cd;
+    --c4: #0f4a96;
+  }
+  .ocupacao {
+    @apply w-full min-w-[36rem] border-separate border-spacing-0.5 text-center text-sm tabular-nums;
+  }
+  .ocupacao th {
+    @apply px-2 py-1 font-normal text-muted-foreground;
+  }
+  .ocupacao [aria-current] {
+    @apply font-semibold text-foreground;
+  }
+  .ocupacao td {
+    @apply h-10 rounded-sm text-muted-foreground;
+  }
+  .ocupacao-legenda {
+    @apply flex gap-0.5;
+  }
+  .ocupacao-legenda > span {
+    @apply h-4 w-6 rounded-sm;
+  }
+  .ocupacao td.ocupacao-0,
+  .ocupacao-0 {
+    @apply border border-border text-foreground;
+  }
+  .ocupacao td.ocupacao-1,
+  .ocupacao-1 {
+    background-color: var(--c1);
+    color: #0b1b2e;
+  }
+  .ocupacao td.ocupacao-2,
+  .ocupacao-2 {
+    background-color: var(--c2);
+    color: #0b1b2e;
+  }
+  .ocupacao td.ocupacao-3,
+  .ocupacao-3 {
+    background-color: var(--c3);
+    color: white;
+  }
+  .ocupacao td.ocupacao-4,
+  .ocupacao-4 {
+    @apply font-semibold;
+    background-color: var(--c4);
+    color: white;
+  }
+  .dark :is(.ocupacao-1, .ocupacao-2) {
+    color: white !important;
+  }
+  .dark :is(.ocupacao-3, .ocupacao-4) {
+    color: #0b1b2e !important;
+  }
+
+  /* Avaliação de 1 a 5 */
+  .notas {
+    @apply grid grid-cols-5 gap-2;
+  }
+  .notas > label {
+    @apply flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-md border px-1 py-2 text-center text-xs hover:bg-accent;
+  }
+  .notas strong {
+    @apply text-lg;
+  }
+  .notas > label:has(:checked) {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+  .notas > label:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Talão da senha, em papel de 80 mm */
+  .talao {
+    @apply mx-auto flex max-w-72 flex-col items-center gap-1 text-center;
+  }
+  .talao-numero {
+    @apply text-6xl leading-tight font-bold tabular-nums;
+  }
+  .talao-impresso {
+    page: talao;
+    color: black;
+  }
+}
+
+@page talao {
+  size: 80mm 130mm;
+  margin: 4mm;
+}
+
+@media print {
+  /* Com o tema escuro, o papel saía preto */
+  :root:has(.a-imprimir-talao),
+  body.a-imprimir-talao {
+    background: white !important;
+    color-scheme: light !important;
+  }
+  body.a-imprimir-talao > :not(.talao-impresso) {
+    display: none !important;
+  }
+}

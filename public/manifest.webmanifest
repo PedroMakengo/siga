@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "SIGA: marcação de atendimento",
+  "short_name": "SIGA",
+  "description": "Marque o seu atendimento e leve o código no telemóvel.",
+  "lang": "pt",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#031a40",
+  "icons": [
+    { "src": "assets/img/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/img/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/img/icone-512-mascara.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Marcar atendimento", "url": "marcar" },
+    { "name": "As minhas marcações", "url": "conta/marcacoes" }
+  ]
+}

@@ -1,0 +1,8 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Já não há uma instalação à parte para as clínicas: estão todas no mesmo SIGA (SDD 16).
+echo "As clínicas passaram para o SIGA de sempre. Use: php bin/console\n";
+exit(1);

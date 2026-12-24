@@ -1,0 +1,5 @@
+# Só para XAMPP, onde a pasta do projecto está dentro do htdocs.
+# Manda tudo para public/, por isso .env, docs/, storage/, etc. nunca são servidos.
+# Em produção, o DocumentRoot deve ser a pasta public/.
+RewriteEngine On
+RewriteRule ^(.*)$ public/$1 [L]

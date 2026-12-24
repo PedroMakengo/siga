@@ -1,0 +1,16 @@
+{
+  "name": "siga-frontend",
+  "private": true,
+  "description": "Só para compilar o CSS em desenvolvimento. Produção não precisa de Node.",
+  "scripts": {
+    "build": "tailwindcss -i resources/css/app.css -o public/assets/css/app.css --minify",
+    "dev": "tailwindcss -i resources/css/app.css -o public/assets/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "basecoat-css": "^1.5.0",
+    "lucide-static": "^1.95.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

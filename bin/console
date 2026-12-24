@@ -1,0 +1,203 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use App\Core\App;
+use App\Core\Config;
+use App\Core\Database;
+use App\Core\Migrator;
+use App\Modules\Auth\Services\FuncionarioAuthService;
+use App\Modules\Notificacoes\Canais\EmailCanal;
+use App\Modules\Disponibilidade\Services\GeradorVagas;
+use App\Modules\Metricas\Services\AgregadorService;
+use App\Modules\Sistema\Services\Agendador;
+use App\Shared\Senha;
+use App\Shared\Totp;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
+$raiz = dirname(__DIR__);
+require "{$raiz}/vendor/autoload.php";
+
+$c = App::arrancar($raiz);
+
+$criarBase = static function () use ($c): void {
+    $bd = (array) $c->get(Config::class)->get('database');
+    $nome = str_replace('`', '``', $bd['nome']);
+    $pdo = new PDO("mysql:host={$bd['host']};port={$bd['porta']};charset=utf8mb4", $bd['utilizador'], $bd['senha']);
+    $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$nome}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+    echo "Base de dados pronta: {$bd['nome']}\n";
+};
+
+$migrar = static function () use ($c): void {
+    $feitas = $c->get(Migrator::class)->migrar();
+    echo $feitas === [] ? "Nada para migrar.\n" : 'Migrações aplicadas: ' . implode(', ', $feitas) . "\n";
+};
+
+$seed = static function (bool $demo) use ($c, $raiz): void {
+    $db = $c->get(Database::class);
+    $db->transaccao(require "{$raiz}/database/seeds/base.php");
+    if ($demo) {
+        if (!$c->get(Config::class)->local()) {
+            throw new RuntimeException('Os dados de demonstração só podem ser criados com APP_ENV=local.');
+        }
+        $db->transaccao(require "{$raiz}/database/seeds/demo.php");
+        $c->get(GeradorVagas::class)->actualizarTodos();
+    }
+
+    if ((int) $db->valor('SELECT COUNT(*) FROM funcionarios') === 0) {
+        $email = env('ADMIN_EMAIL', '');
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            throw new RuntimeException('Defina um ADMIN_EMAIL válido no .env.');
+        }
+        $definida = env('ADMIN_SENHA', '');
+        if ($definida !== '' && mb_strlen($definida) < 12) {
+            throw new RuntimeException('ADMIN_SENHA tem de ter pelo menos 12 caracteres.');
+        }
+        $senha = $definida !== '' ? $definida : bin2hex(random_bytes(8));
+        $db->executar(
+            "INSERT INTO funcionarios (nome, email, perfil_id, senha_hash, deve_mudar_senha)
+             SELECT ?, ?, id, ?, 1 FROM perfis WHERE nome = 'Administrador'",
+            [env('ADMIN_NOME', 'Administrador'), $email, Senha::hash($senha)],
+        );
+        echo "Administrador criado: {$email}\n";
+        if ($definida === '') {
+            echo "Senha inicial (só aparece agora): {$senha}\n";
+        }
+    }
+    echo "Dados iniciais prontos.\n";
+};
+
+$comandos = [
+    'bd:criar' => ['Cria a base de dados indicada no .env', $criarBase],
+    'migrar' => ['Aplica as migrações pendentes', $migrar],
+    'seed' => ['Cria os dados iniciais e o administrador (--demo junta postos e serviços fictícios)',
+        static fn () => $seed(in_array('--demo', $argv, true))],
+    'instalar' => ['bd:criar + migrar + seed --demo, para começar a desenvolver',
+        static function () use ($criarBase, $migrar, $seed): void {
+            $criarBase();
+            $migrar();
+            $seed(true);
+        }],
+];
+
+$agendador = $c->get(Agendador::class);
+$comandos['cron'] = ['Corre as tarefas que estiverem na hora. É a única linha a pôr no cron, a cada minuto', static function () use ($agendador): void {
+    $erros = 0;
+    foreach ($agendador->correr() as $tarefa => $resultado) {
+        echo date('Y-m-d H:i:s') . " {$tarefa}: {$resultado}\n";
+        $erros += str_starts_with($resultado, 'ERRO') ? 1 : 0;
+    }
+    exit($erros === 0 ? 0 : 1);
+}];
+foreach ($agendador->tarefas() as $tarefa => [$descricao, , $accao]) {
+    $comandos[$tarefa] = [$descricao, static function () use ($accao): void {
+        echo $accao() . "\n";
+    }];
+}
+$opcoes = [];
+foreach (array_slice($argv, 2) as $argumento) {
+    if (preg_match('/^--(de|ate)=(.*)$/', $argumento, $partes) === 1) {
+        $opcoes[$partes[1]] = $partes[2];
+    }
+}
+if ($opcoes !== []) {
+    $comandos['metricas:agregar'][1] = static function () use ($c, $opcoes): void {
+        $dias = $c->get(AgregadorService::class)->intervalo($opcoes['de'] ?? date('Y-m-d'), $opcoes['ate'] ?? date('Y-m-d'));
+        echo "Dias calculados: {$dias}.\n";
+    };
+}
+$comandos['funcionario:repor'] = ['<email>: nova senha provisória e novo código de autenticação', static function () use ($c, $argv): void {
+    $senha = $c->get(FuncionarioAuthService::class)->repor($argv[2] ?? '');
+    echo "Senha provisória (só aparece agora): {$senha}\n";
+}];
+$comandos['correio:testar'] = ['<email>: envia já uma mensagem, para confirmar os dados MAIL_*', static function () use ($c, $argv): void {
+    $correio = (array) $c->get(Config::class)->get('correio');
+    $destino = $argv[2] ?? '';
+    if (filter_var($destino, FILTER_VALIDATE_EMAIL) === false) {
+        throw new RuntimeException('Escreva o email de quem recebe. Exemplo: php bin/console correio:testar pessoa@exemplo.ao');
+    }
+    if ($correio['driver'] !== 'smtp' || $correio['utilizador'] === '' || $correio['senha'] === '') {
+        throw new RuntimeException('Falta preencher o envio no .env: MAIL_DRIVER=smtp, MAIL_UTILIZADOR e MAIL_SENHA.');
+    }
+    $c->get(EmailCanal::class)->enviar($destino, 'Teste de envio', "Se está a ler isto, o envio de email está a funcionar.");
+    echo "Mensagem enviada para {$destino}. Veja também a pasta de spam.\n";
+}];
+
+$exigirLocal = static function () use ($c): void {
+    if ($c->get(Config::class)->get('app.env') !== 'local') {
+        throw new RuntimeException('As contas de teste só existem com APP_ENV=local.');
+    }
+};
+$comandos['contas-teste'] = ['Cria ou repõe uma conta de teste por perfil (só em local)', static function () use ($c, $raiz, $exigirLocal): void {
+    $exigirLocal();
+    $senha = 'Siga-' . bin2hex(random_bytes(5));
+    $db = $c->get(Database::class);
+    $contas = $db->transaccao(static fn (): array => (require "{$raiz}/database/seeds/contas.php")($db, $senha));
+    $site = $c->get(Config::class)->get('app.url');
+    $ficheiro = 'storage/contas-de-teste.md';
+    $texto = "# Contas de teste do SIGA\n\nSó para este computador. `php bin/console contas-teste` repõe tudo e muda a senha.\n\n"
+        . "**Senha de todas as contas:** `{$senha}`\n";
+    foreach (['admin' => ['Backoffice', "{$site}/admin/entrar"], 'site' => ['Site, como utente', "{$site}/entrar"]] as $area => [$titulo, $endereco]) {
+        $texto .= "\n## {$titulo}\n\nEntrar em <{$endereco}>\n\n| Email | Nome | Perfil | O que é |\n|---|---|---|---|\n";
+        foreach ($contas as $conta) {
+            $texto .= $conta['area'] === $area ? "| `{$conta['email']}` | {$conta['nome']} | {$conta['perfil']} | {$conta['nota']} |\n" : '';
+        }
+    }
+    $texto .= "\n## Que conta usar em cada módulo\n\n| Módulo | Conta |\n|---|---|\n";
+    foreach ([
+        'Marcar em qualquer estabelecimento, reagendar, cancelar, avaliar, pessoas a cargo' => 'teresa.cassule',
+        'Início, Estabelecimentos, Serviços, Médicos, Perfis, Mensagens, Configurações, Auditoria' => 'helena.cardoso',
+        'Métricas, Comparar estabelecimentos, Relatórios' => 'mario.sebastiao',
+        'Clínica: agenda, bloqueios, médicos, funcionários, painel e aparelho de senhas' => 'graca.manuel',
+        'Clínica: recepção e nova marcação' => 'rita.fernandes',
+        'Clínica: consultório' => 'paulo.neto',
+        'Posto: gestão, painel e aparelho de senhas' => 'bento.cassinda',
+        'Posto: recepção e marcação ao balcão' => 'paulina.katito',
+        'Posto: balcão' => 'simao.lucas',
+        'Salão' => 'joana.chitula',
+        'Restaurante' => 'nadia.quissanga',
+    ] as $modulo => $conta) {
+        $texto .= "| {$modulo} | `{$conta}@siga.test` |\n";
+    }
+    $texto .= "\n## Código de autenticação\n\nO Administrador e o Gestor central pedem também um código de 6 dígitos. "
+        . "Para o ver, corra `php bin/console contas-teste:codigo`. Cada código serve uma vez. Em alternativa, junte estas chaves a uma aplicação de autenticação:\n\n";
+    foreach ($contas as $conta) {
+        $texto .= $conta['segredo'] !== null ? "- `{$conta['email']}`: `{$conta['segredo']}`\n" : '';
+    }
+    if (file_put_contents("{$raiz}/{$ficheiro}", $texto) === false) {
+        throw new RuntimeException("Não foi possível escrever em {$ficheiro}.");
+    }
+    echo count($contas) . " contas prontas. A senha está em {$ficheiro}\n";
+}];
+$comandos['contas-teste:codigo'] = ['Código de autenticação das contas de teste (só em local)', static function () use ($c, $exigirLocal): void {
+    $exigirLocal();
+    $linhas = $c->get(Database::class)->linhas("SELECT email, dois_fatores_secret FROM funcionarios
+        WHERE email LIKE '%@siga.test' AND dois_fatores_secret IS NOT NULL ORDER BY email");
+    if ($linhas === []) {
+        throw new RuntimeException('Corra primeiro: php bin/console contas-teste');
+    }
+    foreach ($linhas as $linha) {
+        echo str_pad($linha['email'], 30) . Totp::codigo($linha['dois_fatores_secret'], intdiv(time(), 30)) . "\n";
+    }
+    echo 'Válido por mais ' . (30 - time() % 30) . " segundos, no mínimo.\n";
+}];
+
+$nome = $argv[1] ?? '';
+if (!isset($comandos[$nome])) {
+    echo "Uso: php bin/console <comando>\n\n";
+    foreach ($comandos as $comando => [$descricao]) {
+        echo '  ' . str_pad($comando, 22) . $descricao . "\n";
+    }
+    exit($nome === '' ? 0 : 1);
+}
+
+try {
+    $comandos[$nome][1]();
+} catch (Throwable $erro) {
+    fwrite(STDERR, "Erro: {$erro->getMessage()}\n");
+    exit(1);
+}

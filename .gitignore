@@ -1,0 +1,7 @@
+/vendor/
+/node_modules/
+/.env
+/composer.phar
+/.phpunit.cache/
+/storage/contas-de-teste*
+/storage/acesso-siga.txt
