@@ -1,5 +1,5 @@
 // Service worker do portal (SDD 07 §7.7). Não toca no backoffice, no painel da TV nem na API.
-const ESTATICOS = 'siga-estaticos-38';
+const ESTATICOS = 'siga-estaticos-40';
 const PESSOAL = 'siga-pessoal';
 const RAIZ = new URL(self.registration.scope).pathname;
 const SEM_LIGACAO = `${RAIZ}sem-ligacao`;

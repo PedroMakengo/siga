@@ -39,7 +39,7 @@ $ajuda = match ($numero) {
 <?php else: ?>
       <section class="quadro passo-dados" aria-labelledby="seus-dados">
         <h2 id="seus-dados"><?= e(t('confirmar.seus_dados')) ?></h2>
-        <p><strong><?= e($utente['nome_completo']) ?></strong><br><?= e(t('campo.numero_documento')) ?>: <?= e($utente['numero_documento']) ?></p>
+        <p><strong><?= e($utente['nome_completo']) ?></strong><?php if ($utente['numero_documento'] !== null): ?><br><?= e(t('campo.numero_documento')) ?>: <?= e($utente['numero_documento']) ?><?php endif ?></p>
         <a href="<?= e(url('conta/perfil')) ?>"><?= e(t('confirmar.corrigir')) ?></a>
       </section>
 <?php endif ?>

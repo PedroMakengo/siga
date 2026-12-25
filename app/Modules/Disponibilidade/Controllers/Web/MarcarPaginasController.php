@@ -12,6 +12,7 @@ use App\Modules\Auth\Repositories\UtenteRepository;
 use App\Modules\Auth\Services\DependenteService;
 use App\Modules\Catalogo\Repositories\CatalogoRepository;
 use App\Modules\Disponibilidade\Services\DisponibilidadeService;
+use App\Modules\Marcacao\Repositories\MarcacaoRepository;
 use App\Modules\Marcacao\Services\MarcacaoService;
 use App\Shared\Enums\EstadoMarcacao;
 
@@ -30,6 +31,7 @@ final class MarcarPaginasController
         private readonly MarcacaoService $marcacoes,
         private readonly DependenteService $dependentes,
         private readonly UtenteRepository $utentes,
+        private readonly MarcacaoRepository $reservas,
     ) {
     }
 
@@ -105,11 +107,14 @@ final class MarcarPaginasController
             return Response::redireccionar(url("conta/marcacoes/{$marcacao['id']}"));
         }
 
-        return $this->passo(4, 'confirmar', (de_saude($marcacao['posto_tipo']) ? [
+        $saude = de_saude($marcacao['posto_tipo']);
+
+        return $this->passo(4, 'confirmar', ($saude ? [
             'para' => $marcacao['para'],
             'dependentes' => $this->dependentes->lista((int) $marcacao['utente_id']),
-            'tipos' => array_column($this->utentes->tiposDocumento(), 'nome', 'id'),
         ] : []) + [
+            'tipos' => array_column($this->utentes->tiposDocumento(), 'nome', 'id'),
+            'comIdade' => $saude && $this->reservas->idadeMinima((int) $marcacao['servico_id']) > 0,
             'm' => $marcacao,
             'segundos' => $estado === EstadoMarcacao::Reservada ? (int) $marcacao['segundos'] : 0,
             'voltar' => url('marcar') . "?posto={$marcacao['posto_id']}&servico={$marcacao['servico_id']}&data={$marcacao['data']}&hora=" . substr($marcacao['hora'], 0, 5) . ($marcacao['profissional_id'] === null ? '' : "&medico={$marcacao['profissional_id']}"),

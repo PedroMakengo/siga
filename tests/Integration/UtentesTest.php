@@ -155,11 +155,14 @@ final class UtentesTest extends CasoComBase
     public function testRetencao(): void
     {
         $antiga = $this->atendida(800);
+        // Uma reserva que expirou antes de a pessoa juntar o documento também tem o nome.
+        $this->db->executar("UPDATE marcacoes SET documento_snapshot = '' WHERE id = ?", [$antiga]);
         $recente = $this->atendida(30);
         $s = App::contentor()->get(AnonimizacaoService::class);
         self::assertSame(1, $s->aplicarRetencao());
         self::assertSame(0, $s->aplicarRetencao());
         self::assertSame(['', 'Rosa Múcua'], [$this->db->valor('SELECT documento_snapshot FROM marcacoes WHERE id = ?', [$antiga]), $this->db->valor('SELECT nome_snapshot FROM marcacoes WHERE id = ?', [$recente])]);
+        self::assertSame(t('conta.eliminada_nome'), $this->db->valor('SELECT nome_snapshot FROM marcacoes WHERE id = ?', [$antiga]));
         self::assertSame('CONCLUIDA', $this->db->valor('SELECT estado FROM marcacoes WHERE id = ?', [$antiga]));
     }
 

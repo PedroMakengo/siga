@@ -9,6 +9,7 @@ use App\Core\Limitador;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Validator;
+use App\Modules\Auth\Services\ContaService;
 use App\Modules\Marcacao\Repositories\MarcacaoRepository;
 use App\Modules\Marcacao\Services\AvaliacaoService;
 use App\Modules\Marcacao\Services\ComprovativoService;
@@ -27,6 +28,7 @@ final class MarcacaoController
         private readonly MarcacaoRepository $marcacoes,
         private readonly ComprovativoService $comprovativo,
         private readonly AvaliacaoService $avaliacoes,
+        private readonly ContaService $contas,
     ) {
     }
 
@@ -67,12 +69,26 @@ final class MarcacaoController
 
     public function confirmar(Request $pedido, string $id): Response
     {
-        $dados = $this->validator->validar($pedido->corpo, ['observacoes' => 'texto|max:500', 'dependente_id' => 'inteiro']);
+        $identificacao = $erros = [];
+        if (($this->auth->utente()['numero_documento'] ?? null) === null) {
+            try {
+                $identificacao = $this->contas->documentoNovo($pedido->corpo, $pedido->ip);
+            } catch (ErroValidacao $erro) {
+                $erros = $erro->campos;
+            }
+        }
         if (!marcado($pedido->corpo['leu_documentos'] ?? null)) {
-            throw new ErroValidacao(['leu_documentos' => [t('confirmar.leu_obrigatorio')]]);
+            $erros['leu_documentos'] = [t('confirmar.leu_obrigatorio')];
+        }
+        if ($erros !== []) {
+            throw new ErroValidacao($erros);
+        }
+        $dados = $this->validator->validar($pedido->corpo, ['observacoes' => 'texto|max:500', 'dependente_id' => 'inteiro', 'data_nascimento' => 'data|passado']);
+        if ($dados['dependente_id'] === null) {
+            $identificacao['data_nascimento'] = $dados['data_nascimento'];
         }
         $this->servico->confirmar($this->utente(), (int) $id, $dados['observacoes'], $pedido->chaveIdempotente(),
-            $dados['dependente_id'] === null ? null : (int) $dados['dependente_id'], marcado($pedido->corpo['consente_saude'] ?? null));
+            $dados['dependente_id'] === null ? null : (int) $dados['dependente_id'], marcado($pedido->corpo['consente_saude'] ?? null), $identificacao);
         $marcacao = $this->servico->ver($this->utente(), (int) $id);
 
         return Response::sucesso(self::publica($marcacao) + [

@@ -60,8 +60,8 @@ final class UtenteRepository
         $this->db->executar(
             'INSERT INTO utentes (nome_completo, tipo_documento_id, numero_documento, nif, data_nascimento, email, telemovel, senha_hash, aceitou_termos_em)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())',
-            [$dados['nome_completo'], $dados['tipo_documento_id'], $dados['numero_documento'], $dados['nif'],
-                $dados['data_nascimento'], $dados['email'], $dados['telemovel'], $dados['senha_hash']],
+            [$dados['nome_completo'], $dados['tipo_documento_id'] ?? null, $dados['numero_documento'] ?? null, $dados['nif'] ?? null,
+                $dados['data_nascimento'] ?? null, $dados['email'], $dados['telemovel'], $dados['senha_hash']],
         );
 
         return (int) $this->db->pdo()->lastInsertId();
@@ -105,14 +105,6 @@ final class UtenteRepository
     public function marcarTelemovelVerificado(int $id): void
     {
         $this->db->executar('UPDATE utentes SET telemovel_verificado_em = NOW() WHERE id = ?', [$id]);
-    }
-
-    public function documentoExiste(int $tipo, string $numero): bool
-    {
-        return $this->db->valor(
-            'SELECT 1 FROM utentes WHERE tipo_documento_id = ? AND numero_documento = ?',
-            [$tipo, $numero],
-        ) !== false;
     }
 
     /** @return list<array{id: int, codigo: string, nome: string, regex_validacao: ?string}> */

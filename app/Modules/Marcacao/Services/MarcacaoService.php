@@ -14,6 +14,7 @@ use App\Shared\Exceptions\ErroDominio;
 use App\Shared\Exceptions\ErroValidacao;
 use App\Shared\Exceptions\NaoEncontrado;
 use App\Shared\Formatos;
+use App\Shared\Repetidos;
 use App\Shared\SemanaIso;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -81,7 +82,7 @@ final class MarcacaoService
                 'posto_id' => $posto,
                 'servico_id' => $servico,
                 'nome_snapshot' => $conta['nome_completo'],
-                'documento_snapshot' => $conta['numero_documento'],
+                'documento_snapshot' => $conta['numero_documento'] ?? '', // pode juntar-se ao confirmar
             ] + $destino, $this->parametros->inteiro('reserva_temporaria_min'));
             $this->marcacoes->historico($id, null, EstadoMarcacao::Reservada);
 
@@ -140,10 +141,11 @@ final class MarcacaoService
      * @param string $chave Idempotency-Key: o mesmo pedido repetido não dá erro nem envia dois avisos
      * @param int|null $dependente pessoa a cargo do utente (RF-82)
      * @param bool $consente consentiu agora no tratamento dos dados de saúde (RF-81)
+     * @param array<string, string|null> $identificacao tipo_documento_id, numero_documento e data_nascimento já validados, para a conta que ainda não os tem
      */
-    public function confirmar(int $utente, int $id, ?string $observacoes, string $chave, ?int $dependente = null, bool $consente = false): void
+    public function confirmar(int $utente, int $id, ?string $observacoes, string $chave, ?int $dependente = null, bool $consente = false, array $identificacao = []): void
     {
-        $this->gravar(function () use ($utente, $id, $observacoes, $chave, $dependente, $consente): void {
+        $this->gravar(function () use ($utente, $id, $observacoes, $chave, $dependente, $consente, $identificacao): void {
             $conta = $this->trancarConta($utente);
             $marcacao = $this->obter($utente, $id);
             if ($marcacao['profissional_id'] !== null) {
@@ -160,6 +162,7 @@ final class MarcacaoService
             }
             $this->exigirEstado($estado, EstadoMarcacao::Reservada);
 
+            $conta = $this->identificar($conta, $identificacao);
             // O perfil pode ter mudado desde a reserva: a cópia (RN-12) é a do momento da confirmação.
             $paciente = $this->paciente($conta, (int) $marcacao['posto_id'], (int) $marcacao['servico_id'], (string) $marcacao['data'], $dependente, $consente);
             $this->marcacoes->actualizar($id, [
@@ -173,6 +176,30 @@ final class MarcacaoService
             $this->auditoria->registar('marcacao.confirmada', 'marcacoes', $id, null, self::resumo($marcacao));
             $this->avisos->enviar('marcacao_confirmada', $conta, $paciente + $marcacao, sms: true);
         });
+    }
+
+    /**
+     * O registo não pede o documento: junta-se à conta na primeira marcação. O que a conta já tem não se muda aqui.
+     *
+     * @param array<string, mixed> $conta trancada
+     * @param array<string, string|null> $identificacao
+     * @return array<string, mixed> a conta com o que se juntou
+     */
+    private function identificar(array $conta, array $identificacao): array
+    {
+        $novos = $conta['numero_documento'] !== null || !isset($identificacao['numero_documento']) ? []
+            : ['tipo_documento_id' => (int) ($identificacao['tipo_documento_id'] ?? 0), 'numero_documento' => $identificacao['numero_documento']];
+        if ($conta['data_nascimento'] === null && isset($identificacao['data_nascimento'])) {
+            $novos['data_nascimento'] = $identificacao['data_nascimento'];
+        }
+        if ($novos !== []) {
+            Repetidos::traduzir(['uq_utentes_documento' => ['numero_documento', 'registo.documento_repetido']],
+                fn () => $this->db->actualizar('utentes', (int) $conta['id'], $novos));
+            $this->auditoria->registarDiferencas('conta.perfil_alterado', 'utentes', (int) $conta['id'], $conta, $novos);
+        }
+        $conta = $novos + $conta;
+
+        return $conta['numero_documento'] !== null ? $conta : throw new ErroValidacao(['numero_documento' => [t('validacao.obrigatorio')]]);
     }
 
     /**
@@ -191,6 +218,9 @@ final class MarcacaoService
         $pessoa = $dependente === null ? $conta : $this->marcacoes->dependente($dependente, (int) $conta['id'])
             ?? throw new ErroValidacao(['dependente_id' => [t('dependentes.desconhecido')]]);
         $minima = $this->marcacoes->idadeMinima($servico);
+        if ($minima > 0 && $pessoa['data_nascimento'] === null) {
+            throw new ErroValidacao(['data_nascimento' => [t('confirmar.falta_nascimento', ['n' => $minima])]]);
+        }
         if ($minima > 0 && (new DateTimeImmutable($pessoa['data_nascimento']))->diff(new DateTimeImmutable($data))->y < $minima) {
             throw new ErroValidacao(['dependente_id' => [t('dependentes.idade', ['n' => $minima])]]);
         }

@@ -26,14 +26,6 @@ final class ContaController
         return Response::sucesso(null, 201);
     }
 
-    /** Confirma os campos de uma etapa do registo, sem criar nada. */
-    public function etapaRegisto(Request $pedido): Response
-    {
-        $this->contas->validarEtapa($pedido->corpo, $pedido->ip);
-
-        return Response::sucesso(null);
-    }
-
     public function verificarEmail(Request $pedido): Response
     {
         $dados = $this->validator->validar($pedido->corpo, ['token' => 'obrigatorio|texto']);

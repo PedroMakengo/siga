@@ -37,28 +37,40 @@ final class ContasHttpTest extends CasoHttp
     public function testRn10DuplicadosDizemQualEOCampo(): void
     {
         $this->utente(1);
-        foreach (['email', 'telemovel', 'numero_documento'] as $campo) {
+        foreach (['email', 'telemovel'] as $campo) {
             $this->db->executar('DELETE FROM limites_pedidos');
             $dados = [$campo => self::registo(1)[$campo]] + self::registo(2);
             [$estado, $resposta] = $this->cliente()->api('auth/registo', $dados);
             self::assertSame(422, $estado);
             self::assertSame([$campo], array_keys($resposta['erro']['campos']));
         }
-        $documento = static fn (int $n): array => array_intersect_key(self::registo($n), ['tipo_documento_id' => 1, 'numero_documento' => 1]);
-        self::assertSame(422, $this->cliente()->api('auth/registo/etapa', $documento(1))[0]);
-        self::assertSame(200, $this->cliente()->api('auth/registo/etapa', $documento(2))[0]);
+        // O documento só se junta depois do registo.
+        $c = $this->utente(2);
+        $this->db->executar('UPDATE utentes SET numero_documento = NULL, tipo_documento_id = NULL WHERE email = ?', ['utente2@siga.test']);
+        $dados = ['numero_documento' => self::registo(1)['numero_documento']] + self::registo(2);
+        self::assertSame(['numero_documento'], array_keys($c->api('perfil', $dados, 'PUT')[1]['erro']['campos']));
     }
 
-    public function testCadaEtapaDoRegistoSoConfirmaOsSeusCampos(): void
+    public function testORegistoSoPedeOEssencialEOPerfilAceitaOQueFalta(): void
     {
         $c = $this->cliente();
-        [$estado, $resposta] = $c->api('auth/registo/etapa', ['nome_completo' => '', 'data_nascimento' => '2999-01-01']);
-        self::assertSame(422, $estado);
-        self::assertSame(['nome_completo', 'data_nascimento'], array_keys($resposta['erro']['campos']));
-        self::assertSame(['email'], array_keys($c->api('auth/registo/etapa', ['email' => 'mau', 'telemovel' => '923000001'])[1]['erro']['campos']));
-        self::assertSame(422, $c->api('auth/registo/etapa', ['tipo_documento_id' => 1, 'numero_documento' => '123'])[0]);
-        self::assertSame(200, $c->api('auth/registo/etapa', self::registo())[0]);
-        self::assertSame(0, (int) $this->db->valor('SELECT COUNT(*) FROM utentes'));
+        $c->pedir('GET', '/registo');
+        foreach (['numero_documento', 'data_nascimento', 'nif', 'senha_confirmacao'] as $campo) {
+            self::assertStringNotContainsString("name=\"{$campo}\"", $c->corpo);
+        }
+        $essencial = array_intersect_key(self::registo(), array_flip(['nome_completo', 'telemovel', 'email', 'senha', 'aceita_termos']));
+        self::assertSame(201, $c->api('auth/registo', $essencial)[0], $c->corpo);
+        self::assertSame(200, $this->login($c)[0]);
+        foreach (['/conta', '/conta/perfil', '/conta/dados.json', '/conta/dependentes'] as $pagina) {
+            self::assertSame(200, $c->pedir('GET', $pagina)[0], $pagina);
+        }
+
+        $perfil = ['nome_completo' => 'Utente Mudado', 'telemovel' => '923000001', 'tipo_documento_id' => '1', 'numero_documento' => '', 'data_nascimento' => ''];
+        self::assertSame(200, $c->api('perfil', $perfil, 'PUT')[0], $c->corpo);
+        self::assertSame(['Utente Mudado', null, null], array_values($this->db->linha('SELECT nome_completo, tipo_documento_id, numero_documento FROM utentes') ?? []));
+        self::assertSame(422, $c->api('perfil', ['numero_documento' => '123'] + $perfil, 'PUT')[0]);
+        self::assertSame(200, $c->api('perfil', ['numero_documento' => '000000001LA041'] + $perfil, 'PUT')[0], 'juntar pela primeira vez não pede a senha');
+        self::assertSame(['numero_documento'], array_keys($c->api('perfil', $perfil, 'PUT')[1]['erro']['campos']), 'depois já não se tira');
     }
 
     public function testRegistoInvalidoMostraTodosOsCamposENaoGastaOLimite(): void
@@ -68,10 +80,7 @@ final class ContasHttpTest extends CasoHttp
             self::assertSame(422, $estado);
         }
         self::assertArrayHasKey('aceita_termos', $resposta['erro']['campos']);
-        self::assertArrayHasKey('numero_documento', $resposta['erro']['campos']);
-
-        $mau = ['numero_documento' => '123'] + self::registo();
-        self::assertArrayHasKey('numero_documento', $this->cliente()->api('auth/registo', $mau)[1]['erro']['campos']);
+        self::assertArrayHasKey('telemovel', $resposta['erro']['campos']);
 
         foreach ([1, 2, 3] as $n) {
             self::assertSame(201, $this->cliente()->api('auth/registo', self::registo($n))[0]);

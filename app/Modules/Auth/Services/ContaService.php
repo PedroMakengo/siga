@@ -23,13 +23,15 @@ use App\Shared\Senha;
 /** Contas de utente: registo, verificação, login, senha e perfil (RF-01 a RF-06). */
 final class ContaService
 {
-    private const REGRAS_IDENTIFICACAO = [
+    private const REGRAS_CONTACTO = [
         'nome_completo' => 'obrigatorio|texto|min:5|max:150',
+        'telemovel' => 'obrigatorio|telemovel',
+    ];
+    private const REGRAS_IDENTIFICACAO = self::REGRAS_CONTACTO + [
         'tipo_documento_id' => 'obrigatorio|inteiro',
         'numero_documento' => 'obrigatorio|texto|max:30',
         'data_nascimento' => 'obrigatorio|data|passado',
         'nif' => 'texto|max:20',
-        'telemovel' => 'obrigatorio|telemovel',
     ];
     private const REGRA_EMAIL = 'obrigatorio|email|max:150';
     private const REGRA_SENHA = 'obrigatorio|texto|min:8|max:200|senha';
@@ -49,16 +51,18 @@ final class ContaService
     ) {
     }
 
-    /** @param array<string, mixed> $dados */
+    /**
+     * Só o essencial: o documento junta-se ao confirmar a primeira marcação.
+     *
+     * @param array<string, mixed> $dados
+     */
     public function registar(array $dados, string $ip): int
     {
-        $limpos = $this->validator->validar($this->normalizar($dados), self::REGRAS_IDENTIFICACAO + [
+        $limpos = $this->validator->validar($this->normalizar($dados), self::REGRAS_CONTACTO + [
             'email' => self::REGRA_EMAIL,
             'senha' => self::REGRA_SENHA,
-            'senha_confirmacao' => 'obrigatorio|igual:senha',
             'aceita_termos' => 'aceite',
         ]);
-        $this->validarDocumento($limpos);
         // Só conta depois de validado, para um engano no formulário não gastar o limite.
         $this->limitador->contar('registo', $ip);
 
@@ -214,19 +218,30 @@ final class ContaService
     }
 
     /**
-     * Mudar o documento exige a senha (RF-06). O email não se muda aqui.
+     * Mudar o documento exige a senha (RF-06); juntá-lo pela primeira vez, não. O email não se muda aqui.
+     * O que a conta ainda não tem pode continuar vazio.
      *
      * @param array<string, mixed> $utente
      * @param array<string, mixed> $dados
      */
     public function actualizarPerfil(array $utente, array $dados): void
     {
-        $limpos = $this->validator->validar($this->normalizar($dados), self::REGRAS_IDENTIFICACAO);
-        $this->validarDocumento($limpos);
+        $regras = self::REGRAS_IDENTIFICACAO;
+        foreach (['numero_documento', 'data_nascimento'] as $campo) {
+            if ($utente[$campo] === null) {
+                $regras[$campo] = str_replace('obrigatorio|', '', $regras[$campo]);
+            }
+        }
+        $limpos = $this->validator->validar($this->normalizar($dados), $regras);
+        if ($limpos['numero_documento'] === null) {
+            $limpos['tipo_documento_id'] = null;
+        } else {
+            $this->validarDocumento($limpos);
+        }
 
         $id = (int) $utente['id'];
-        $mudouDocumento = (int) $limpos['tipo_documento_id'] !== (int) $utente['tipo_documento_id']
-            || $limpos['numero_documento'] !== $utente['numero_documento'];
+        $mudouDocumento = $utente['numero_documento'] !== null && ((int) $limpos['tipo_documento_id'] !== (int) $utente['tipo_documento_id']
+            || $limpos['numero_documento'] !== $utente['numero_documento']);
         if ($mudouDocumento) {
             $senha = $dados['senha_actual'] ?? null;
             if (!is_string($senha) || $senha === '') {
@@ -276,23 +291,17 @@ final class ContaService
     }
 
     /**
-     * Confirma os campos de uma etapa do registo, com as regras do envio final, sem criar nada.
-     * A senha não vem aqui: é da última etapa, que já é o envio.
+     * O que falta à conta para confirmar uma marcação. O limite impede que se descubra que documentos já têm conta.
      *
-     * @param array<string, mixed> $dados
+     * @param array<string, mixed> $dados tipo_documento_id, numero_documento
+     * @return array{tipo_documento_id: string, numero_documento: string}
      */
-    public function validarEtapa(array $dados, string $ip): void
+    public function documentoNovo(array $dados, string $ip): array
     {
-        $regras = array_intersect_key(self::REGRAS_IDENTIFICACAO + ['email' => self::REGRA_EMAIL], $dados);
-        $this->validator->validar($this->normalizar($dados), $regras);
-        if (!isset($regras['numero_documento'])) {
-            return;
-        }
         $limpos = $this->documento($dados);
         $this->limitador->contar('documento', $ip);
-        if ($this->utentes->documentoExiste((int) $limpos['tipo_documento_id'], $limpos['numero_documento'])) {
-            throw new ErroValidacao(['numero_documento' => [t('registo.documento_repetido')]]);
-        }
+
+        return $limpos;
     }
 
     /** Só o documento, com o formato confirmado. @param array<string, mixed> $dados @return array{tipo_documento_id: string, numero_documento: string} */
@@ -371,7 +380,7 @@ final class ContaService
     {
         return Repetidos::traduzir([
             'uq_utentes_email' => ['email', $noPosto ? 'nova.email_repetido' : 'registo.email_repetido'],
-            'uq_utentes_telemovel' => ['telemovel', 'registo.telemovel_repetido'],
+            'uq_utentes_telemovel' => ['telemovel', $noPosto ? 'nova.telemovel_repetido' : 'registo.telemovel_repetido'],
             'uq_utentes_documento' => ['numero_documento', $noPosto ? 'nova.documento_repetido' : 'registo.documento_repetido'],
         ], $accao);
     }

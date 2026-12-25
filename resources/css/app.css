@@ -219,23 +219,20 @@
     @apply hidden;
   }
 
-  /* Criar conta, por etapas */
-  .registo {
-    @apply grid gap-5;
+  /* Criar conta: o erro fica na linha da etiqueta, para a página não crescer nem ganhar scroll */
+  #form-registo .field:has(> label + *) {
+    @apply grid grid-cols-[auto_minmax(0,1fr)] gap-x-3;
   }
-  .registo-topo {
-    @apply flex items-baseline justify-between gap-4 font-medium;
+  #form-registo .field > :not(label, [data-erro]) {
+    @apply col-span-2;
   }
-  .registo-topo p {
-    @apply text-sm text-muted-foreground;
+  #form-registo .field > label {
+    @apply self-start;
   }
-  .registo fieldset {
-    @apply grid min-w-0 gap-5;
+  #form-registo .field > [data-erro] {
+    @apply col-start-2 row-start-1 text-right leading-tight empty:hidden;
   }
-  .registo legend {
-    @apply mb-5 text-3xl;
-  }
-  .registo:has([data-anterior]:not([hidden])) > p:last-child {
+  .registo-senha:has([data-invalid]) .forca {
     @apply hidden;
   }
   .entrada-corpo section[tabindex] {
@@ -243,40 +240,6 @@
   }
   .registo-senha {
     @apply relative;
-  }
-  .registo-par {
-    @apply grid grid-cols-[6fr_5fr] items-start gap-3;
-  }
-  .registo-botoes {
-    @apply flex gap-3;
-  }
-  .registo-botoes .btn {
-    @apply h-13 rounded-xl px-6 text-base;
-  }
-  .registo-botoes [type="submit"] {
-    @apply flex-1;
-  }
-  .etapas {
-    @apply relative pt-9;
-  }
-  .etapas ol {
-    @apply grid grid-cols-4 text-center text-xs text-muted-foreground min-[22rem]:text-sm;
-  }
-  .etapas li {
-    @apply relative border-t-4 border-border pt-2;
-    transition: border-color 0.5s;
-  }
-  .etapas li[data-feito] {
-    @apply border-(--sinal);
-  }
-  .etapas li[aria-current] {
-    @apply font-semibold text-foreground;
-  }
-  .etapas-carro {
-    @apply absolute top-0 left-[12.5%] w-16 -translate-x-1/2;
-  }
-  .etapas-carro .candongueiro {
-    @apply h-9 w-16;
   }
   .forca {
     @apply absolute top-0 right-0 flex h-5 items-center gap-2 text-sm text-muted-foreground;
@@ -330,15 +293,11 @@
     .entrada-corpo :is(.field, .campo-senha) > :is(input, select):not([type="checkbox"]) {
       @apply h-11!;
     }
-    .entrada-corpo :is([type="submit"], .registo-botoes .btn) {
+    .entrada-corpo [type="submit"] {
       @apply h-12;
     }
-    .entrada-corpo form,
-    .registo fieldset {
+    .entrada-corpo form {
       @apply gap-3!;
-    }
-    .registo legend {
-      @apply mb-3 text-2xl;
     }
     .entrada-corpo .field {
       @apply gap-1.5;
@@ -350,18 +309,14 @@
     }
   }
   @media (max-height: 42rem) {
-    .entrada-corpo form,
-    .registo fieldset {
+    .entrada-corpo form {
       @apply gap-2.5!;
     }
     .entrada-corpo .field {
       @apply gap-1;
     }
-    .entrada-corpo :is([type="submit"], .registo-botoes .btn) {
+    .entrada-corpo [type="submit"] {
       @apply h-11;
-    }
-    .registo legend {
-      @apply mb-2;
     }
     .entrada-abre {
       @apply mb-2;
@@ -369,29 +324,13 @@
     .entrada-corpo [data-campo] label:has([type="checkbox"]) {
       @apply py-1 leading-tight;
     }
-    .etapas {
-      @apply pt-7;
-    }
-    .etapas-carro .candongueiro {
-      @apply h-7 w-14;
-    }
-    .etapas li {
-      @apply pt-1;
-    }
-  }
-  /* Telemóvel pequeno numa clínica: há mais um consentimento, e a etapa já está escrita em cima */
-  @media (max-height: 36rem) and (max-width: 34rem) {
-    .registo:has([name="consente_saude"]) .etapas {
-      @apply hidden;
-    }
   }
   /* Telemóvel deitado ou janela muito baixa: dois campos por linha */
   @media (max-height: 35rem) and (min-width: 34rem) {
     .entrada-corpo {
       @apply max-w-3xl;
     }
-    .entrada-corpo form:not(.registo):has(.field ~ .field),
-    .registo fieldset {
+    .entrada-corpo form:has(.field ~ .field) {
       @apply grid-cols-2 items-start gap-x-6!;
     }
     .entrada-topo {
@@ -403,14 +342,8 @@
     .entrada-abre h1 {
       @apply text-xl;
     }
-    .registo legend {
-      @apply sr-only;
-    }
-    .registo :is([data-campo="aceita_termos"], [data-campo="consente_saude"]) {
+    .registo-topo, .registo-entrar {
       @apply col-span-2;
-    }
-    .etapas {
-      @apply hidden;
     }
   }
   .tabs a:not([aria-current="page"], [aria-selected="true"]) {

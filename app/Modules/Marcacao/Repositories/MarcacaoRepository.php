@@ -33,7 +33,7 @@ final class MarcacaoRepository
     public function trancarUtente(int $id): ?array
     {
         return $this->db->linha(
-            'SELECT id, nome_completo, numero_documento, data_nascimento, email, telemovel, email_verificado_em, suspenso_ate, estado, consentiu_saude_em FROM utentes WHERE id = ? FOR UPDATE',
+            'SELECT id, nome_completo, tipo_documento_id, numero_documento, data_nascimento, email, telemovel, email_verificado_em, suspenso_ate, estado, consentiu_saude_em FROM utentes WHERE id = ? FOR UPDATE',
             [$id],
         );
     }

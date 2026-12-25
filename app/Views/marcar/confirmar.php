@@ -7,8 +7,12 @@
  * @var string $voltar
  * @var int|null $para pessoa a cargo escolhida (só nas clínicas, como os seguintes)
  * @var list<array<string, mixed>>|null $dependentes
- * @var array<int, string>|null $tipos de documento
+ * @var array<int, string> $tipos de documento
+ * @var bool $comIdade a consulta tem idade mínima
  */
+$conta = utente_actual();
+$semDocumento = $conta['numero_documento'] === null;
+$semIdade = $comIdade && $conta['data_nascimento'] === null;
 $documentos = json_decode($m['documentos_necessarios'] ?? '[]', true);
 $uuid = bin2hex(random_bytes(16));
 $chave = implode('-', [substr($uuid, 0, 8), substr($uuid, 8, 4), substr($uuid, 12, 4), substr($uuid, 16, 4), substr($uuid, 20)]);
@@ -30,11 +34,24 @@ $chave = implode('-', [substr($uuid, 0, 8), substr($uuid, 8, 4), substr($uuid, 1
 <?php endif ?>
     <form id="form-confirmar" class="passo-campos" data-api="marcacoes/<?= (int) $m['id'] ?>/confirmar" data-idempotencia="<?= e($chave) ?>" novalidate>
 <?php if (isset($dependentes)): ?>
-      <?= componente('para-quem', ['eu' => utente_actual()['nome_completo'], 'dependentes' => $dependentes, 'para' => $para, 'marcacao' => (int) $m['id']]) ?>
+      <?= componente('para-quem', ['eu' => $conta['nome_completo'], 'dependentes' => $dependentes, 'para' => $para, 'marcacao' => (int) $m['id']]) ?>
+<?php endif ?>
+<?php if ($semDocumento || $semIdade): ?>
+      <fieldset class="passo-documento">
+        <legend><?= e(t('confirmar.falta_pouco')) ?></legend>
+        <p><?= e(t('confirmar.falta_pouco_texto')) ?></p>
+<?php if ($semDocumento): ?>
+        <?= componente('campo', ['nome' => 'tipo_documento_id', 'etiqueta' => t('campo.tipo_documento'), 'opcoes' => $tipos]) ?>
+        <?= componente('campo', ['nome' => 'numero_documento', 'etiqueta' => t('campo.numero_documento'), 'atributos' => ['autocapitalize' => 'characters', 'autocomplete' => 'off', 'required' => true]]) ?>
+<?php endif ?>
+<?php if ($semIdade): ?>
+        <?= componente('campo', ['nome' => 'data_nascimento', 'etiqueta' => t('campo.data_nascimento'), 'tipo' => 'date', 'atributos' => ['autocomplete' => 'bday']]) ?>
+<?php endif ?>
+      </fieldset>
 <?php endif ?>
       <?= componente('campo', ['nome' => 'observacoes', 'etiqueta' => t('confirmar.observacoes'), 'linhas' => 2, 'atributos' => ['maxlength' => 500]]) ?>
       <?= componente('caixa', ['nome' => 'leu_documentos', 'html' => e(t($documentos === [] ? 'confirmar.li_sem_lista' : 'confirmar.li'))]) ?>
-<?php if (isset($dependentes) && utente_actual()['consentiu_saude_em'] === null): ?>
+<?php if (isset($dependentes) && $conta['consentiu_saude_em'] === null): ?>
       <?= componente('caixa', ['nome' => 'consente_saude', 'html' => e(t('saude.consinto'))]) ?>
 <?php endif ?>
       <p role="alert" data-mensagem class="text-destructive empty:hidden"></p>

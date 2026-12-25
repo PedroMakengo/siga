@@ -63,7 +63,6 @@ return static function (Router $r, Config $config): void {
     $r->get('/api/v1/auth/csrf', [SistemaController::class, 'csrf'], $api);
     foreach ([
         'registo' => 'registo',
-        'registo/etapa' => 'etapaRegisto',
         'verificar-email' => 'verificarEmail',
         'reenviar-verificacao' => 'reenviarVerificacao',
         'login' => 'login',

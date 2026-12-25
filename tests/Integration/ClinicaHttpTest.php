@@ -25,6 +25,7 @@ final class ClinicaHttpTest extends CasoHttp
         $c->pedir('GET', '/registo');
         self::assertStringNotContainsString('name="consente_saude"', $c->corpo, 'só se pede ao marcar numa clínica');
         self::assertSame(201, $c->api('auth/registo', self::registo())[0], $c->corpo);
+        $this->comDocumento();
         self::assertSame(200, $this->login($c)[0]);
         $this->db->executar('UPDATE utentes SET email_verificado_em = NOW()');
 
@@ -85,6 +86,7 @@ final class ClinicaHttpTest extends CasoHttp
         (require dirname(__DIR__, 2) . '/database/seeds/demo.php')($this->db);
         $c = $this->cliente();
         $c->api('auth/registo', self::registo());
+        $this->comDocumento();
         $this->login($c);
         $this->db->executar('UPDATE utentes SET email_verificado_em = NOW()');
 

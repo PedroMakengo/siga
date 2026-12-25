@@ -4,16 +4,16 @@
  * @var array<int, string> $tipos
  */
 $obrigatorio = ['required' => true];
+$temDocumento = $utente['numero_documento'] !== null;
 ?>
 <h1 class="conta-titulo"><?= e(t('perfil.titulo')) ?></h1>
 <div class="conta-grelha">
-  <form id="form-perfil" class="quadro grid content-start gap-5" data-api="perfil" data-metodo="PUT" data-recarregar novalidate
-        data-documento="<?= e($utente['tipo_documento_id'] . '|' . $utente['numero_documento']) ?>">
+  <form id="form-perfil" class="quadro grid content-start gap-5" data-api="perfil" data-metodo="PUT" data-recarregar novalidate<?= $temDocumento ? ' data-documento="' . e("{$utente['tipo_documento_id']}|{$utente['numero_documento']}") . '"' : '' ?>>
     <?= componente('campo', ['nome' => 'nome_completo', 'etiqueta' => t('campo.nome_completo'), 'valor' => $utente['nome_completo'], 'atributos' => $obrigatorio + ['autocomplete' => 'name']]) ?>
     <div class="grid items-start gap-5 sm:grid-cols-2">
       <?= componente('campo', ['nome' => 'tipo_documento_id', 'etiqueta' => t('campo.tipo_documento'), 'opcoes' => $tipos, 'valor' => $utente['tipo_documento_id']]) ?>
-      <?= componente('campo', ['nome' => 'numero_documento', 'etiqueta' => t('campo.numero_documento'), 'valor' => $utente['numero_documento'], 'atributos' => $obrigatorio + ['autocapitalize' => 'characters']]) ?>
-      <?= componente('campo', ['nome' => 'data_nascimento', 'etiqueta' => t('campo.data_nascimento'), 'tipo' => 'date', 'valor' => $utente['data_nascimento'], 'atributos' => $obrigatorio]) ?>
+      <?= componente('campo', ['nome' => 'numero_documento', 'etiqueta' => t('campo.numero_documento'), 'valor' => $utente['numero_documento'], 'ajuda' => $temDocumento ? null : t('perfil.sem_documento'), 'atributos' => ['required' => $temDocumento, 'autocapitalize' => 'characters']]) ?>
+      <?= componente('campo', ['nome' => 'data_nascimento', 'etiqueta' => t('campo.data_nascimento'), 'tipo' => 'date', 'valor' => $utente['data_nascimento'], 'atributos' => ['required' => $utente['data_nascimento'] !== null]]) ?>
       <?= componente('campo', ['nome' => 'nif', 'etiqueta' => t('campo.nif'), 'valor' => $utente['nif']]) ?>
       <?= componente('campo', ['nome' => 'telemovel', 'etiqueta' => t('campo.telemovel'), 'tipo' => 'tel', 'valor' => $utente['telemovel'], 'atributos' => $obrigatorio + ['inputmode' => 'tel']]) ?>
       <?= componente('campo', ['nome' => 'email_actual', 'etiqueta' => t('campo.email'), 'tipo' => 'email', 'valor' => $utente['email'], 'ajuda' => t('perfil.email_ajuda'), 'atributos' => ['disabled' => true]]) ?>

@@ -79,6 +79,33 @@ final class MarcacaoHttpTest extends CasoHttp
         self::assertSame(200, $c->pedir('GET', "/conta/marcacoes/{$id}")[0]);
     }
 
+    /** O registo não pede o documento: junta-se uma vez, ao confirmar. */
+    public function testAPrimeiraMarcacaoPedeODocumentoUmaSoVez(): void
+    {
+        $this->utente(1);
+        $c = $this->verificado(2);
+        $this->db->executar("UPDATE utentes SET tipo_documento_id = NULL, numero_documento = NULL, data_nascimento = NULL WHERE email = 'utente2@siga.test'");
+        $id = $c->api('marcacoes/reservar', ['vaga_id' => $this->vaga(8)])[1]['data']['marcacao_id'];
+        self::assertSame(200, $c->pedir('GET', "/marcar?marcacao={$id}")[0]);
+        self::assertStringContainsString('name="numero_documento"', $c->corpo);
+        self::assertStringNotContainsString('name="data_nascimento"', $c->corpo, 'só nas consultas com idade mínima');
+
+        $c->fixos = ['Idempotency-Key: aaaaaaaa-0000-4000-9000-000000000002'];
+        $campos = fn (array $dados): array => array_keys($c->api("marcacoes/{$id}/confirmar", $dados)[1]['erro']['campos'] ?? []);
+        self::assertSame(['numero_documento', 'leu_documentos'], $campos(['tipo_documento_id' => '1']));
+        $dados = ['leu_documentos' => 'on', 'tipo_documento_id' => '1'];
+        self::assertSame(['numero_documento'], $campos(['numero_documento' => '123'] + $dados));
+        self::assertSame(['numero_documento'], $campos(['numero_documento' => '000000001LA041'] + $dados), 'já é de outra conta');
+        self::assertSame('RESERVADA', $this->db->valor('SELECT estado FROM marcacoes WHERE id = ?', [$id]));
+        self::assertSame(200, $c->api("marcacoes/{$id}/confirmar", ['numero_documento' => '000000002 la042'] + $dados)[0], $c->corpo);
+        self::assertSame(['000000002LA042', '000000002LA042'], array_values($this->db->linha('SELECT m.documento_snapshot, u.numero_documento FROM marcacoes m JOIN utentes u ON u.id = m.utente_id WHERE m.id = ?', [$id]) ?? []));
+        $c->fixos = [];
+
+        $outra = $c->api('marcacoes/reservar', ['vaga_id' => $this->vaga(1)])[1]['data']['marcacao_id'];
+        $c->pedir('GET', "/marcar?marcacao={$outra}");
+        self::assertStringNotContainsString('name="numero_documento"', $c->corpo);
+    }
+
     /** O painel do utente muda com o estado da marcação mais próxima. */
     public function testPainelDoUtente(): void
     {

@@ -40,8 +40,11 @@ final class Formatos
     }
 
     /** Documento meio escondido, para papéis que outras pessoas podem ver: 00*******LA042 */
-    public static function documentoOculto(string $documento): string
+    public static function documentoOculto(?string $documento): string
     {
+        if ($documento === null) {
+            return t('utente.sem_documento');
+        }
         $fim = strlen($documento) >= 12 ? 5 : 2;
 
         return strlen($documento) <= 4 ? '****' : substr($documento, 0, 2) . str_repeat('*', strlen($documento) - 2 - $fim) . substr($documento, -$fim);

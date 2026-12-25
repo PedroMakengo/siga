@@ -51,7 +51,7 @@ abstract class CasoHttp extends CasoComBase
         return new Cliente(self::$url, $backoffice);
     }
 
-    /** @return array<string, mixed> */
+    /** Os campos do registo e, para o perfil e o posto, os da identificação. @return array<string, mixed> */
     protected static function registo(int $n = 1): array
     {
         return [
@@ -62,16 +62,24 @@ abstract class CasoHttp extends CasoComBase
             'email' => "utente{$n}@siga.test",
             'telemovel' => "92300000{$n}",
             'senha' => self::SENHA,
-            'senha_confirmacao' => self::SENHA,
             'aceita_termos' => 'on',
         ];
     }
 
-    /** Conta criada e com sessão iniciada. */
+    /** O registo não pede o documento: aqui fica como se já o tivesse juntado. */
+    protected function comDocumento(int $n = 1): void
+    {
+        $dados = self::registo($n);
+        $this->db->executar('UPDATE utentes SET tipo_documento_id = ?, numero_documento = ?, data_nascimento = ? WHERE email = ?',
+            [$dados['tipo_documento_id'], $dados['numero_documento'], $dados['data_nascimento'], $dados['email']]);
+    }
+
+    /** Conta criada, com documento e com sessão iniciada. */
     protected function utente(int $n = 1): Cliente
     {
         $cliente = $this->cliente();
         self::assertSame(201, $cliente->api('auth/registo', self::registo($n))[0], $cliente->corpo);
+        $this->comDocumento($n);
         self::assertSame(200, $this->login($cliente, $n)[0], $cliente->corpo);
 
         return $cliente;

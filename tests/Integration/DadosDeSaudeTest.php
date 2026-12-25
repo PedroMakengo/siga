@@ -97,7 +97,9 @@ final class DadosDeSaudeTest extends CasoComBase
         $this->db->executar('UPDATE servicos SET idade_minima = 18 WHERE id = ?', [$this->servico]);
         $id = $this->reservar('08:15');
         $this->invalido('dependente_id', fn () => $this->confirmar($id, $nelo));
-        $this->confirmar($id);
+        $this->db->executar('UPDATE utentes SET data_nascimento = NULL WHERE id = ?', [$this->teresa]);
+        $this->invalido('data_nascimento', fn () => $this->confirmar($id));
+        $this->marcacoes()->confirmar($this->teresa, $id, null, $this->chave(), identificacao: ['data_nascimento' => '1990-01-01']);
 
         $this->recusa('TEM_MARCACOES', fn () => $this->dependentes()->remover($this->teresa, $nelo));
         $this->db->executar("UPDATE marcacoes SET estado = 'CONCLUIDA' WHERE utente_id = ?", [$this->teresa]);

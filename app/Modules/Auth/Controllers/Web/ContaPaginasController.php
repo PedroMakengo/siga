@@ -42,7 +42,7 @@ final class ContaPaginasController
     {
         return $this->auth->utente() !== null
             ? Response::redireccionar(url('conta'))
-            : $this->entrada('conta/registo', 'registo.titulo', ['tipos' => $this->tipos()]);
+            : $this->entrada('conta/registo', 'registo.titulo');
     }
 
     public function verificarEmail(Request $pedido, string $token): Response

@@ -29,6 +29,11 @@
   .passo > form:empty { @apply hidden; }
   .passo-campos [data-campo="leu_documentos"] input { @apply size-5; }
   .passo-campos { @apply grid gap-4; }
+  .passo-documento { @apply grid min-w-0 items-start gap-4 rounded-xl border bg-muted/40 p-4 sm:grid-cols-2; }
+  .passo-documento legend { @apply float-left font-medium sm:col-span-2; }
+  .passo-documento > p { @apply -mt-3 text-sm text-muted-foreground sm:col-span-2; }
+  /* A idade só conta para quem vai à consulta; sem mais nada para pedir, a caixa sai toda */
+  .passo-campos:has([name="dependente_id"]:not([value=""]):checked) :is([data-campo="data_nascimento"], .passo-documento:not(:has([name="numero_documento"]))) { @apply hidden; }
   .passo-tipos { @apply grid gap-2; }
   .passo-tipos h2 { @apply text-sm font-medium; }
   .passo-tipos .tipos { @apply mb-0 gap-1.5; }

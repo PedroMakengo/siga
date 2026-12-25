@@ -11,10 +11,10 @@ $verificado = static fn (?string $em): string => t($em === null ? 'utente.por_ve
 $idade = $u['data_nascimento'] === null ? null : (new DateTimeImmutable($u['data_nascimento']))->diff(new DateTimeImmutable('today'))->y;
 // nome => [valor, nota, ligação]
 $dados = [
-    'utente.documento' => [$u['numero_documento'], $u['tipo_documento'], null],
+    'utente.documento' => [$u['numero_documento'] ?? t('utente.sem_documento'), $u['tipo_documento'], null],
     'campo.telemovel' => [$u['telemovel'], $verificado($u['telemovel_verificado_em']), "tel:{$u['telemovel']}"],
     'campo.email' => $u['email'] === null ? [t('utente.sem_email'), null, null] : [$u['email'], $verificado($u['email_verificado_em']), "mailto:{$u['email']}"],
-    'campo.data_nascimento' => [$dia($u['data_nascimento']), $idade === null ? null : t('utente.idade', ['n' => $idade]), null],
+    'campo.data_nascimento' => [$u['data_nascimento'] === null ? '–' : $dia($u['data_nascimento']), $idade === null ? null : t('utente.idade', ['n' => $idade]), null],
     'utente.nif' => [$u['nif'] ?? '–', null, null],
     'utente.conta_desde' => [$dia($u['criado_em']), null, null],
 ];

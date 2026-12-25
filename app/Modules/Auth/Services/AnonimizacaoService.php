@@ -52,7 +52,7 @@ final class AnonimizacaoService
     public function exportar(int $id): array
     {
         $conta = $this->db->linha('SELECT u.nome_completo, t.nome AS tipo_documento, u.numero_documento, u.nif, u.data_nascimento, u.email, u.telemovel, u.email_verificado_em, u.telemovel_verificado_em,
-            u.aceitou_termos_em, u.suspenso_ate, u.criado_em FROM utentes u JOIN tipos_documento t ON t.id = u.tipo_documento_id WHERE u.id = ?', [$id]) ?? throw new NaoEncontrado();
+            u.aceitou_termos_em, u.suspenso_ate, u.criado_em FROM utentes u LEFT JOIN tipos_documento t ON t.id = u.tipo_documento_id WHERE u.id = ?', [$id]) ?? throw new NaoEncontrado();
         $this->auditoria->registar('conta.dados_exportados', 'utentes', $id);
 
         $saude = [
@@ -79,7 +79,7 @@ final class AnonimizacaoService
         $limite = date('Y-m-d', (int) strtotime('-' . $this->parametros->inteiro('retencao_meses') . ' months'));
         $total = 0;
         do {
-            $ids = array_column($this->db->linhas("SELECT id FROM marcacoes WHERE data < ? AND documento_snapshot <> '' ORDER BY id LIMIT " . self::LOTE, [$limite]), 'id');
+            $ids = array_column($this->db->linhas("SELECT id FROM marcacoes WHERE data < ? AND (documento_snapshot <> '' OR nome_snapshot <> ?) ORDER BY id LIMIT " . self::LOTE, [$limite, t('conta.eliminada_nome')]), 'id');
             if ($ids !== []) {
                 $this->db->transaccao(fn () => $this->marcacoes('m.id IN (' . implode(',', array_map(intval(...), $ids)) . ')', []));
             }

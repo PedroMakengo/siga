@@ -71,12 +71,11 @@
   .balcao > * { @apply min-w-0; }
   .balcao-sessao { @apply -mr-2 flex gap-1; }
   .balcao-sessao .btn { @apply h-9 rounded-lg px-2.5 max-lg:h-11; }
-  .balcao-escolha { @apply max-w-2xl; }
   .balcao-escolha > p { @apply mt-1 text-sm text-muted-foreground; }
   .balcao-escolha form { @apply mt-4 grid justify-items-start gap-4; }
-  .balcao-escolha form > div { @apply w-full; }
-  .balcao-escolha fieldset { @apply grid grid-cols-2 gap-2 sm:grid-cols-4; }
-  .balcao-escolha fieldset + fieldset { @apply mt-4; }
+  .balcao-escolha form > div { @apply grid w-full gap-x-8 gap-y-5 lg:grid-cols-2; }
+  .balcao-escolha fieldset { @apply grid min-w-0 grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] content-start gap-2; }
+  .balcao-escolha fieldset:only-of-type, .balcao-escolha [data-erro] { @apply col-span-full; }
   .balcao-escolha legend { @apply mb-2 text-xs text-muted-foreground; }
   .balcao-escolha label { @apply grid min-w-0 cursor-pointer gap-0.5 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent; }
   .balcao-escolha label:has(:checked) { @apply border-primary bg-accent text-primary; }
@@ -411,7 +410,7 @@
   .vagas-gerar .equipa-nota { @apply mb-1; }
   .vagas-gerar .balcao-nota { @apply mt-0; }
 
-  .posto-ecra { @apply grid max-w-3xl gap-4; }
+  .posto-ecra { @apply grid gap-4; }
   .posto-explica { @apply max-w-prose text-sm text-muted-foreground; }
   .posto-novo { @apply grid gap-3 rounded-lg border border-dashed p-4; }
   .posto-novo[hidden] { @apply hidden; }
@@ -690,8 +689,7 @@
   .agenda-menu > * { @apply flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-sm font-medium hover:bg-accent; }
   .agenda-menu [data-perigo] { @apply text-destructive; }
   .gestao-voltar { @apply -mt-1 mb-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground max-lg:min-h-11; }
-  .agenda-pessoa { @apply grid max-w-2xl gap-5; }
-  .agenda-nova { @apply max-w-4xl; }
+  .agenda-pessoa { @apply grid gap-5; }
   .agenda-quem { @apply flex flex-wrap items-center justify-between gap-3; }
   .agenda-detalhe { @apply grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]; }
   .agenda-quando { @apply flex flex-wrap items-center gap-x-6 gap-y-3; }

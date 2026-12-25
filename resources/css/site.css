@@ -589,8 +589,6 @@
   .faixa-placas a:nth-child(n + 6) { @apply hidden; }
   .faixa-posto { @apply absolute right-5 bottom-14 w-36 sm:right-8 sm:w-60 lg:right-12; transform-origin: 50% 100%; }
   .faixa-posto img { @apply mx-auto mb-2 w-4/5; }
-  .etapas .c-branco { fill: oklch(0.85 0.07 245); }
-  .dark .etapas .c-branco { fill: white; }
   .faixa-carro { @apply absolute bottom-14 left-[6%] will-change-transform sm:left-[24%]; }
   .faixa[data-momento="noite"] .carro-luz { opacity: 0.8; }
   .edificio { @apply block w-full; }
@@ -760,9 +758,6 @@
     .com-movimento .semana[data-surge="visto"] rect { transform: none; }
     .conversa details::details-content { height: 0; overflow: clip; transition: height 0.5s cubic-bezier(0.16, 1, 0.3, 1), content-visibility 0.5s allow-discrete; }
     .conversa details[open]::details-content { height: auto; }
-    .etapas-carro { transition: left 0.9s cubic-bezier(0.45, 0, 0.2, 1); }
-    .registo fieldset { animation: avancar 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-    .registo.para-tras fieldset { animation-name: recuar; }
     .entrada-foto { animation: aproximar 2.4s cubic-bezier(0.16, 1, 0.3, 1); }
     .entrada-lado > div > * { animation: chegar 1s 0.2s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
     .explora-ficha article { animation: chegar 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -793,8 +788,6 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
-@keyframes avancar { from { opacity: 0; transform: translateX(2.5rem); } }
-@keyframes recuar { from { opacity: 0; transform: translateX(-2.5rem); } }
 @keyframes nascer { from { transform: translateY(60vh); } }
 @keyframes brotar { from { transform: translateY(6rem) scaleY(0.2); } }
 @keyframes conduzir { from { transform: translateX(-75vw); } }
