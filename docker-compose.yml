@@ -1,0 +1,111 @@
+# SIGA no Coolify. Passo a passo em docs/coolify.md.
+# As variáveis SERVICE_* são criadas pelo Coolify. Não se publicam portas: é o proxy do Coolify que liga o domínio à porta 80 da app.
+
+x-siga: &siga
+  APP_NOME: "${APP_NOME:-SIGA}"
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: "${APP_URL:?}"
+  APP_CHAVE: "${SERVICE_BASE64_64_CHAVE}"
+  APP_FUSO: Africa/Luanda
+  DB_HOST: bd
+  DB_PORTA: "3306"
+  DB_NOME: siga
+  DB_UTILIZADOR: siga
+  DB_SENHA: "${SERVICE_PASSWORD_BD}"
+  DB_PERSISTENTE: "true"
+  ADMIN_NOME: "${ADMIN_NOME:-Administrador}"
+  ADMIN_EMAIL: "${ADMIN_EMAIL:?}"
+  MAIL_DRIVER: smtp
+  MAIL_HOST: "${MAIL_HOST:-smtp.hostinger.com}"
+  MAIL_PORTA: "${MAIL_PORTA:-465}"
+  MAIL_SEGURANCA: "${MAIL_SEGURANCA:-ssl}"
+  MAIL_UTILIZADOR: "${MAIL_UTILIZADOR:?}"
+  MAIL_SENHA: "${MAIL_SENHA:?}"
+  MAIL_REMETENTE: "${MAIL_REMETENTE:?}"
+  SMS_DRIVER: "${SMS_DRIVER:-log}"
+  SMS_URL: "${SMS_URL:-}"
+  SMS_CHAVE: "${SMS_CHAVE:-}"
+  SMS_REMETENTE: "${SMS_REMETENTE:-SIGA}"
+  SMS_CAMPO_DESTINO: "${SMS_CAMPO_DESTINO:-to}"
+  SMS_CAMPO_REMETENTE: "${SMS_CAMPO_REMETENTE:-from}"
+  SMS_CAMPO_TEXTO: "${SMS_CAMPO_TEXTO:-message}"
+
+services:
+  app:
+    build: .
+    environment: *siga
+    volumes:
+      - siga_ficheiros:/var/www/siga/storage
+    expose:
+      - "80"
+    # Só olha para a base de dados: se um atraso nos emails contasse, o proxy tirava o site do ar.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -m 4 http://127.0.0.1/health | grep -q '\"base_de_dados\":true'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    depends_on:
+      bd:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Emails, lembretes, faltas, vagas e métricas, a cada minuto
+  tarefas:
+    build: .
+    entrypoint: ["siga-tarefas"]
+    environment: *siga
+    volumes:
+      - siga_ficheiros:/var/www/siga/storage
+    # É a app que faz as migrações.
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  bd:
+    image: mysql:8.4
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --max-connections=150
+      - --skip-log-bin
+    environment:
+      MYSQL_DATABASE: siga
+      MYSQL_USER: siga
+      MYSQL_PASSWORD: "${SERVICE_PASSWORD_BD}"
+      MYSQL_ROOT_PASSWORD: "${SERVICE_PASSWORD_ROOT}"
+      TZ: Africa/Luanda
+    volumes:
+      - siga_bd:/var/lib/mysql
+    # Por TCP: enquanto se instala, o MySQL só responde pelo socket.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
+  # Cópia diária da base de dados
+  copias:
+    build: ./docker/copias
+    environment:
+      DB_HOST: bd
+      DB_NOME: siga
+      DB_UTILIZADOR: siga
+      DB_SENHA: "${SERVICE_PASSWORD_BD}"
+      COPIAS_DIAS: "${COPIAS_DIAS:-14}"
+      TZ: Africa/Luanda
+    volumes:
+      - siga_copias:/copias
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  siga_bd:
+  siga_ficheiros:
+  siga_copias:

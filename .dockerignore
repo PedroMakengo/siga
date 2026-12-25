@@ -1,0 +1,22 @@
+# Só entra na imagem o que o SIGA precisa para correr.
+.git
+.github
+.gitattributes
+.gitignore
+.dockerignore
+.env
+.env.*
+.phpunit.cache
+composer.phar
+docker-compose*.yml
+Dockerfile
+docs
+node_modules
+package*.json
+phpunit.xml
+README.md
+resources
+storage/*
+!storage/*/.gitignore
+tests
+vendor

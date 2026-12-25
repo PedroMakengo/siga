@@ -61,7 +61,8 @@ final class PerfilService
         $grupos = array_fill_keys(array_keys(self::GRUPOS), []);
         foreach ($this->permissoes() as $chave => $descricao) {
             $inicio = strtok($chave, '.');
-            $grupos[array_find_key(self::GRUPOS, static fn (array $inicios): bool => in_array($inicio, $inicios, true)) ?? 'gestao'][$chave] = $descricao;
+            $grupo = array_key_first(array_filter(self::GRUPOS, static fn (array $inicios): bool => in_array($inicio, $inicios, true))) ?? 'gestao';
+            $grupos[$grupo][$chave] = $descricao;
         }
 
         return array_filter($grupos);

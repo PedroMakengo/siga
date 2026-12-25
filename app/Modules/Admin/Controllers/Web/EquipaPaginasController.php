@@ -60,7 +60,7 @@ final class EquipaPaginasController
         $ids = array_column($perfis, 'id');
         $pedidoId = (int) texto_ou_nulo($pedido->query['perfil'] ?? null);
         // Sem escolha, abre o primeiro que se pode alterar.
-        $primeiro = array_find($perfis, fn (array $p): bool => $p['nome'] !== PerfilService::ADMINISTRADOR && $p['id'] !== (int) $this->actor()['perfil_id']);
+        $primeiro = array_values(array_filter($perfis, fn (array $p): bool => $p['nome'] !== PerfilService::ADMINISTRADOR && $p['id'] !== (int) $this->actor()['perfil_id']))[0] ?? null;
 
         return $this->pagina('admin/perfis', t('perfis.titulo'), 'perfis', [
             'perfis' => $perfis,

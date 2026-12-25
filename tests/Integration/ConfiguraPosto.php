@@ -50,6 +50,7 @@ trait ConfiguraPosto
 
     protected static function dia(int $daqui): string
     {
-        return (new DateTimeImmutable("today +{$daqui} days"))->format('Y-m-d');
+        // O sinal explícito é preciso: o PHP 8.2 lê "+-5 days" como mais cinco dias.
+        return (new DateTimeImmutable(sprintf('today %+d days', $daqui)))->format('Y-m-d');
     }
 }

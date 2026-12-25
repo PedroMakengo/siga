@@ -10,6 +10,8 @@ jobs:
   testes:
     runs-on: ubuntu-latest
     strategy:
+      # Mostrar o resultado das duas versões, mesmo que uma falhe
+      fail-fast: false
       matrix:
         php: ['8.2', '8.5']
     services:
@@ -34,6 +36,31 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
       - run: composer audit
       - run: vendor/bin/phpunit
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      APP_URL: https://siga.test
+      ADMIN_EMAIL: admin@siga.test
+      MAIL_HOST: 127.0.0.1
+      MAIL_UTILIZADOR: ci
+      MAIL_SENHA: ci
+      MAIL_REMETENTE: ci@siga.test
+      SERVICE_PASSWORD_BD: so-para-o-ci
+      SERVICE_PASSWORD_ROOT: so-para-o-ci-root
+      SERVICE_BASE64_64_CHAVE: so-para-o-ci-chave
+    steps:
+      - uses: actions/checkout@v4
+      # Só acaba bem se todos os serviços arrancarem com a base de dados vazia.
+      - run: docker compose up -d --build --wait --wait-timeout 300
+      - run: docker compose exec -T app curl -fsS http://127.0.0.1/health
+      - run: docker compose exec -T app curl -fsS -o /dev/null http://127.0.0.1/entrar
+      - run: docker compose exec -T app siga cron
+      - run: docker compose exec -T copias siga-copiar agora
+      # Um novo deploy não pode perder nem repetir nada.
+      - run: docker compose up -d --force-recreate --wait --wait-timeout 300
+      - if: failure()
+        run: docker compose logs --no-color
 
   css:
     runs-on: ubuntu-latest

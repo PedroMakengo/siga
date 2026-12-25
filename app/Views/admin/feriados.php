@@ -6,7 +6,7 @@
  */
 $provincias = array_diff(require dirname(__DIR__, 3) . '/config/provincias.php', ['Exterior']);
 $hoje = new DateTimeImmutable('today');
-$proximo = array_find(array_column($feriados, 'data'), static fn (string $d): bool => $d >= $hoje->format('Y-m-d'));
+$proximo = array_values(array_filter(array_column($feriados, 'data'), static fn (string $d): bool => $d >= $hoje->format('Y-m-d')))[0] ?? null;
 $falta = static fn (int $dias): string => $dias === 0 ? t('feriado.hoje') : ($dias === 1 ? t('feriado.amanha') : t('feriado.daqui', ['n' => $dias]));
 $seta = static fn (int $para, string $icone): string => '<a class="btn" data-variant="outline" data-size="icon" href="' . e(url('admin/feriados') . "?ano={$para}") . '" aria-label="' . e(t('feriado.titulo', ['ano' => $para])) . '">' . icone($icone) . '</a>';
 ?>
