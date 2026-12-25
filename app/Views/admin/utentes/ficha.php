@@ -47,7 +47,7 @@ $linha = static function (array $m) use ($verAgenda): string {
 <div class="utente">
   <div>
 <?php if ($suspensa || $bloqueada): ?>
-    <section class="inicio-avisos utente-aviso" aria-label="<?= e(t('admin.estado')) ?>">
+    <section class="inicio-avisos utente-aviso"<?= $bloqueada ? ' data-grave' : '' ?> aria-label="<?= e(t('admin.estado')) ?>">
 <?php if ($bloqueada): ?>
       <div>
         <p><strong><?= e(t('utente.esta_bloqueada')) ?></strong><?php if ($u['motivo_bloqueio'] !== null): ?> <?= e(t('utente.motivo_bloqueio', ['motivo' => $u['motivo_bloqueio']])) ?><?php endif ?></p>

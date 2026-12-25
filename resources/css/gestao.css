@@ -126,7 +126,9 @@
   .inicio-topo .recepcao-sinal { @apply text-sm text-muted-foreground; }
   #hoje { @apply mt-4 grid grid-cols-[minmax(0,1fr)] gap-5; }
 
-  .inicio-avisos { @apply rounded-xl border border-l-4 border-l-aviso bg-card px-4 py-3 sm:px-5; }
+  /* O estado vê-se no contorno e no fundo da caixa toda: âmbar para avisos, vermelho com data-grave */
+  .inicio-avisos { --estado: oklch(0.72 0.155 72); @apply rounded-xl border px-4 py-3.5 sm:px-5; border-color: color-mix(in oklab, var(--estado) 80%, var(--card)); background-color: color-mix(in oklab, var(--estado) 9%, var(--card)); }
+  .inicio-avisos[data-grave] { --estado: var(--destructive); }
   .inicio-avisos h2 { @apply flex items-center gap-2 text-sm font-semibold; }
   .inicio-avisos h2 svg { @apply text-aviso; }
   .inicio-avisos li { @apply py-1 text-sm; }
@@ -232,9 +234,9 @@
   .utente { @apply grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]; }
   .utente > div { @apply grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5; }
   .utente-aviso { @apply grid gap-2; }
-  .utente-aviso > div { @apply flex flex-wrap items-center gap-x-4 gap-y-2 text-sm; }
+  .utente-aviso > div { @apply flex flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:flex-nowrap; }
   .utente-aviso p { @apply mr-auto wrap-anywhere; }
-  .utente-aviso .btn { @apply rounded-lg max-lg:min-h-11; }
+  .utente-aviso .btn { @apply shrink-0 rounded-lg max-lg:min-h-11; }
   .utente-topo { @apply flex items-center gap-3; }
   .utente-topo > div:not(.agenda-menu) { @apply mr-auto grid min-w-0 gap-1; }
   .utente-topo .conta-iniciais { @apply size-11 shrink-0 text-sm; }
@@ -349,12 +351,12 @@
 
   .posto { @apply grid grid-cols-[minmax(0,1fr)] gap-4; }
   .posto > .gestao-voltar { @apply -mb-3 justify-self-start; }
-  .posto-pronto { @apply flex flex-wrap items-center gap-x-5 gap-y-2 text-sm; }
+  .posto-pronto { @apply grid items-center gap-x-6 gap-y-2.5 text-sm sm:grid-cols-[1fr_auto]; }
   .posto-pronto ul { @apply m-0 flex flex-wrap gap-x-4 gap-y-1; }
   .posto-pronto li { @apply flex items-center gap-1.5 text-aviso; }
   .posto-pronto li[data-feito] { @apply text-sucesso; }
   .posto-pronto li a { @apply mr-0 text-foreground underline; }
-  .posto-pronto form { @apply ml-auto; }
+  .posto-pronto form { @apply sm:col-start-2 sm:row-span-2 sm:row-start-1; }
   .posto-pronto .btn { @apply rounded-lg max-lg:min-h-11; }
   .posto-largo { @apply sm:col-span-2; }
   .posto-topo { @apply flex flex-wrap items-center justify-between gap-3; }
