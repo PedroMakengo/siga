@@ -14,9 +14,15 @@ final class Senha
             : password_hash($senha, PASSWORD_BCRYPT, ['cost' => 12]);
     }
 
+    /** Aceita também a senha sem os espaços das pontas: vêm muitas vezes atrás ao copiar uma senha provisória do email. */
     public static function confere(string $senha, string $hash): bool
     {
-        return password_verify($senha, $hash);
+        if (password_verify($senha, $hash)) {
+            return true;
+        }
+        $limpa = preg_replace('/^[\s\p{Cf}]+|[\s\p{Cf}]+$/u', '', $senha) ?? $senha;
+
+        return $limpa !== $senha && $limpa !== '' && password_verify($limpa, $hash);
     }
 
     /** Gasta o mesmo tempo que uma verificação, para não se notar que a conta não existe. */

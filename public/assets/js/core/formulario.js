@@ -34,7 +34,7 @@ document.addEventListener('submit', async (evento) => {
     try {
       const dados = lerFormulario(formulario);
       const resposta = await http(formulario.dataset.metodo ?? 'POST', formulario.dataset.api, dados, { idempotencia: formulario.dataset.idempotencia });
-      concluir(formulario, resposta, dados);
+      await concluir(formulario, resposta, dados);
     } catch (erro) {
       if (!(erro instanceof ErroApi)) throw erro;
       const visiveis = Object.keys(erro.campos).filter((nome) => formulario.querySelector(`[data-campo="${CSS.escape(nome)}"]`));
@@ -56,14 +56,22 @@ window.addEventListener('load', () => {
   notificar(aviso, { tipo: 'warning' });
 });
 
-function concluir(formulario, resposta, dados) {
+/** Até a página nova aparecer, o formulário fica fechado: aberto e preenchido, parecia que nada tinha acontecido. */
+async function sair(formulario, mudarDePagina) {
+  formulario.inert = true;
+  mudarDePagina();
+  await new Promise((voltou) => { addEventListener('pageshow', voltou, { once: true }); }); // só com o botão Voltar do browser
+  formulario.inert = false;
+}
+
+async function concluir(formulario, resposta, dados) {
   const seguinte = resposta?.seguinte ?? formulario.dataset.seguinte;
   if (seguinte) {
-    location.assign(seguinte);
+    await sair(formulario, () => location.assign(seguinte));
   } else if ('recarregar' in formulario.dataset) {
     // O aviso tem de sobreviver ao recarregar da página.
     if (resposta?.aviso) sessionStorage.setItem('siga-aviso', resposta.aviso);
-    location.reload();
+    await sair(formulario, () => location.reload());
   } else if (formulario.dataset.mostrar) {
     const destino = document.getElementById(formulario.dataset.mostrar);
     for (const copia of destino.querySelectorAll('[data-copia]')) {

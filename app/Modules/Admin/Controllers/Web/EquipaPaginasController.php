@@ -51,7 +51,9 @@ final class EquipaPaginasController
     {
         $f = $this->funcionarios->obter((int) $id, $this->actor());
 
-        return $this->formulario($f, $f['nome'], isset($pedido->query['criado']));
+        return isset($pedido->query['criado'])
+            ? $this->pagina('admin/funcionarios/criado', t('funcionario.criado_titulo'), 'funcionarios', ['f' => $f, 'postos' => $this->postos->todos(Ambito::de($this->actor()))])
+            : $this->formulario($f, $f['nome']);
     }
 
     public function perfis(Request $pedido): Response
@@ -73,7 +75,7 @@ final class EquipaPaginasController
     }
 
     /** @param array<string, mixed>|null $f */
-    private function formulario(?array $f, string $titulo, bool $criado = false): Response
+    private function formulario(?array $f, string $titulo): Response
     {
         $postos = $this->postos->todos(Ambito::de($this->actor()));
         // Quem também trabalha noutro posto só pode ser visto: mostra-os todos.
@@ -86,7 +88,7 @@ final class EquipaPaginasController
         }
 
         return $this->pagina('admin/funcionarios/formulario', $titulo, 'funcionarios', [
-            'f' => $f, 'criado' => $criado, 'perfis' => $this->funcionarios->perfisPossiveis($this->actor()), 'postos' => $postos, 'balcoes' => $balcoes,
+            'f' => $f, 'perfis' => $this->funcionarios->perfisPossiveis($this->actor()), 'postos' => $postos, 'balcoes' => $balcoes,
             'proprio' => $f !== null && (int) $f['id'] === (int) $this->actor()['id'],
         ]);
     }

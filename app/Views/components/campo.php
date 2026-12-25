@@ -35,7 +35,7 @@ $comuns = ($atributos ?? []) + [
   <textarea class="textarea"<?= atributos($comuns + ['rows' => $linhas]) ?>><?= e($valor ?? null) ?></textarea>
 <?php elseif (($tipo ?? '') === 'password'): ?>
   <div class="campo-senha">
-    <input class="input"<?= atributos($comuns + ['type' => 'password']) ?>>
+    <input class="input"<?= atributos($comuns + ['type' => 'password', 'autocapitalize' => 'none', 'autocorrect' => 'off', 'spellcheck' => 'false']) ?>>
     <button type="button" data-ver-senha data-mostrar="<?= e(t('campo.mostrar_senha')) ?>" data-esconder="<?= e(t('campo.esconder_senha')) ?>" aria-label="<?= e(t('campo.mostrar_senha')) ?>" aria-controls="<?= e($id) ?>"><?= icone('eye', 'size-5') ?><?= icone('eye-off', 'size-5') ?></button>
   </div>
 <?php else: ?>

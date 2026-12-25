@@ -1,6 +1,6 @@
 <?php
 /**
- * Páginas do backoffice sem menu: login, código e mudança de senha.
+ * Páginas do backoffice sem menu: login, código e mudança de senha. A mesma estrutura da entrada dos utentes.
  *
  * @var string $titulo
  * @var string $conteudo HTML já montado pela view
@@ -10,17 +10,22 @@
 <html lang="pt">
 <head>
 <?= componente('cabeca', ['titulo' => $titulo, 'csrfUrl' => url('api/v1/admin/auth/csrf'), 'loginUrl' => url('admin/entrar')]) ?>
+  <script src="<?= e(asset('js/admin/entrada.js')) ?>" type="module"></script>
 </head>
-<body class="flex min-h-dvh flex-col bg-muted">
-  <header class="flex items-center justify-between p-4">
-    <p class="flex items-center gap-2 font-semibold"><?= componente('marca', ['sufixo' => t('admin.backoffice')]) ?></p>
-    <?= componente('botao-tema') ?>
-  </header>
-  <main id="conteudo" class="mx-auto w-full max-w-md flex-1 px-4 py-8">
-    <div class="card"><section>
+<body>
+  <a href="#conteudo" class="btn sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"><?= e(t('app.saltar')) ?></a>
+  <div class="entrada entrada-equipa">
+    <?= componente('turno') ?>
+    <div class="entrada-coluna">
+      <div class="entrada-topo">
+        <a href="<?= e(url()) ?>" class="marca"><?= componente('marca') ?></a>
+        <?= componente('botao-tema') ?>
+      </div>
+      <main id="conteudo" class="entrada-corpo" tabindex="-1">
 <?= $conteudo ?>
-    </section></div>
-  </main>
+      </main>
+    </div>
+  </div>
   <ol id="toaster" class="toaster" role="list" aria-label="<?= e(t('app.notificacoes')) ?>"></ol>
 </body>
 </html>

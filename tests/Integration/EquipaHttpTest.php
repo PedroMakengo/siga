@@ -34,13 +34,17 @@ final class EquipaHttpTest extends CasoHttp
             self::assertSame(200, $c->pedir('GET', "/admin/{$pagina}")[0], $pagina . $c->corpo);
             self::assertStringNotContainsString('<b>Pessoa', $c->corpo);
         }
+        self::assertStringEndsWith("/admin/funcionarios/{$id}?criado=1", $r['data']['seguinte']);
+        $c->pedir('GET', "/admin/funcionarios/{$id}?criado=1");
+        self::assertStringContainsString('está criada', $c->corpo);
+        self::assertStringNotContainsString('form-funcionario', $c->corpo, 'depois de registar, não volta a mostrar o formulário');
         self::assertSame(200, $c->pedir('GET', '/api/v1/admin/auditoria.csv?entidade=funcionarios')[0]);
         self::assertStringStartsWith("\xEF\xBB\xBF", $c->corpo);
-        self::assertStringContainsString('Funcionário criado', $c->corpo);
+        self::assertStringContainsString('Utilizador criado', $c->corpo);
         self::assertSame('funcionario.criado', $c->pedir('GET', '/api/v1/admin/auditoria?accao=funcionario.criado')[1]['data'][0]['accao']);
 
         self::assertSame(200, $c->pedir('GET', "/admin/auditoria?entidade=funcionarios&entidade_id={$id}&accao=posto.criado")[0]);
-        self::assertStringContainsString('Funcionário criado', $c->corpo, 'uma acção de outro assunto é ignorada');
+        self::assertStringContainsString('Utilizador criado', $c->corpo, 'uma acção de outro assunto é ignorada');
         self::assertStringContainsString("/admin/funcionarios/{$id}\"", $c->corpo);
         self::assertStringContainsString('<dt>Perfil</dt><dd><ins>Atendente</ins>', $c->corpo, 'o nome em vez do número');
         foreach (['auditoria?de=2026-13-01', 'auditoria?de[]=x&entidade[]=y', 'auditoria?entidade=postos&entidade_id=999999', 'auditoria?actor_tipo=SISTEMA&pagina=9'] as $pagina) {
@@ -49,9 +53,10 @@ final class EquipaHttpTest extends CasoHttp
 
         $senha = $this->ultimaMensagem('funcionario_boas_vindas', '/provisória: ([0-9a-f]{16})/u');
         $nova = $this->cliente(true);
-        self::assertSame(200, $nova->api('admin/auth/login', ['email' => 'nova@siga.test', 'senha' => $senha])[0]);
+        self::assertSame(422, $nova->api('admin/auth/login', ['email' => 'nova@siga.test', 'senha' => substr($senha, 1)])[0]);
+        self::assertSame(200, $nova->api('admin/auth/login', ['email' => ' nova@siga.test ', 'senha' => "\u{A0}{$senha} \r\n"])[0], 'copiada do email com espaços');
         self::assertSame(302, $nova->pedir('GET', '/admin/agenda')[0], 'primeiro muda a senha');
-        self::assertSame(200, $nova->api('admin/auth/senha', ['senha_actual' => $senha, 'senha_nova' => 'outra-janela-55', 'senha_confirmacao' => 'outra-janela-55'])[0]);
+        self::assertSame(200, $nova->api('admin/auth/senha', ['senha_actual' => "{$senha} ", 'senha_nova' => 'outra-janela-55', 'senha_confirmacao' => 'outra-janela-55'])[0]);
         self::assertSame(200, $nova->pedir('GET', '/admin/agenda')[0]);
         self::assertSame(200, $nova->pedir('GET', '/admin/balcao')[0]);
         self::assertStringContainsString('value="' . $this->balcoes[0] . '"', $nova->corpo);

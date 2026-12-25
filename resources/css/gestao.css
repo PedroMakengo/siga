@@ -326,6 +326,18 @@
   .equipa-balcoes :focus-visible + span { @apply ring-2 ring-ring ring-offset-2 ring-offset-card; }
   .equipa-enviar { @apply grid justify-items-start gap-2 pt-5; }
   .equipa-enviar .btn { @apply h-11 rounded-lg px-5 lg:h-10; }
+  form[data-api][inert] { @apply opacity-60 transition-opacity; }
+  .equipa-feito { @apply mx-auto grid w-full max-w-xl justify-items-center gap-2 px-5 py-8 text-center sm:px-8 sm:py-10; }
+  .equipa-feito h2 { @apply mt-3 text-xl text-balance; }
+  .equipa-feito > p { @apply max-w-md text-sm text-pretty text-muted-foreground; }
+  .equipa-feito-sinal { @apply grid size-14 place-items-center rounded-full bg-sucesso text-background; }
+  .equipa-feito-sinal svg { @apply size-7 stroke-3; }
+  .equipa-feito .utente-dados { @apply my-4 w-full rounded-lg bg-muted p-4 text-left sm:grid-cols-2; }
+  .equipa-feito-accoes { @apply flex w-full flex-col justify-center gap-2 sm:flex-row; }
+  @media (prefers-reduced-motion: no-preference) {
+    .equipa-feito-sinal { animation: feito-surge 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .equipa-feito-sinal path { stroke-dasharray: 24; animation: feito-risco 0.4s 0.3s ease-out backwards; }
+  }
 
   /* ---- Postos */
   .agenda-topo > .ml-auto .btn { @apply h-11 rounded-lg lg:h-9; }
@@ -799,3 +811,5 @@
 }
 @keyframes ler { from { transform: translateY(-1.8em); } to { transform: translateY(1.8em); } }
 @keyframes a-chamar { to { opacity: 0.25; transform: scale(0.7); } }
+@keyframes feito-surge { from { opacity: 0; transform: scale(0.4); } }
+@keyframes feito-risco { from { stroke-dashoffset: 24; } }

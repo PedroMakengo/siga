@@ -11,15 +11,18 @@ use App\Core\Migrator;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-/** Recria a base de testes uma vez por execução e desfaz as alterações de cada teste. */
+/** Recria a base de testes quando é preciso e desfaz as alterações de cada teste. */
 abstract class CasoComBase extends TestCase
 {
-    private static bool $pronta = false;
+    /** Quem gravar mesmo na base põe isto a false, para o teste seguinte não herdar os dados. */
+    protected static bool $pronta = false;
 
     protected Database $db;
 
     protected function setUp(): void
     {
+        // Uma aplicação nova: os serviços guardam estado, que passaria de um teste para o outro.
+        App::arrancar(dirname(__DIR__, 2));
         if (!self::$pronta) {
             self::recriar();
             self::$pronta = true;

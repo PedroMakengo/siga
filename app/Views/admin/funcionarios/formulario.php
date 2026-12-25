@@ -1,7 +1,6 @@
 <?php
 /**
  * @var array<string, mixed>|null $f null = funcionário novo
- * @var bool $criado acabou de ser criado
  * @var bool $proprio
  * @var array<int, array<string, mixed>> $perfis os que se podem atribuir
  * @var array<int, string> $postos
@@ -20,9 +19,6 @@ $api = $f === null ? 'admin/funcionarios' : 'admin/funcionarios/' . (int) $f['id
 <a class="gestao-voltar" href="<?= e(url('admin/funcionarios')) ?>"><?= icone('chevron-left') ?><?= e(t('admin.funcionarios')) ?></a>
 <div class="utente">
   <div>
-<?php if ($criado): ?>
-    <?= componente('alert', ['titulo' => t('funcionario.criado', ['email' => $f['email']]), 'texto' => t('funcionario.criado_texto'), 'tipo' => 'sucesso']) ?>
-<?php endif ?>
 <?php if (!$activo): ?>
     <section class="inicio-avisos utente-aviso" aria-label="<?= e(t('admin.estado')) ?>">
       <div>

@@ -714,6 +714,25 @@
   .entrada-lado::before { content: ""; @apply absolute inset-0 z-[1] bg-linear-to-t from-[oklch(0.2_0.07_252/0.95)] via-[oklch(0.25_0.08_250/0.45)] to-transparent; }
   .entrada-lado > div { @apply z-[2]; }
 
+  /* Entrada do backoffice: o relógio e a régua do dia */
+  .turno { --sinal: var(--destaque); }
+  .turno::before { @apply from-[oklch(0.2_0.07_252/0.95)] via-[oklch(0.25_0.08_250/0.2)] via-45% to-[oklch(0.22_0.08_250/0.8)]; }
+  .turno > div { @apply flex h-full flex-col; }
+  .turno .entrada-foto { @apply object-[24%_50%]; }
+  .turno .entrada-titulo { @apply text-[clamp(1.75rem,2.6vw,2.75rem)] tracking-[-0.035em]; }
+  .turno-hora { @apply mt-4 -ml-2 flex items-start gap-3 leading-[0.85] font-bold tracking-[-0.055em] tabular-nums; }
+  .turno-hora [data-hora] { @apply text-[clamp(5.5rem,10.5vw,11rem)]; }
+  .turno-hora [data-segundos] { @apply pt-2 text-[clamp(1.5rem,2.4vw,2.5rem)] leading-none tracking-normal text-(--sinal); }
+  .turno-regua { @apply relative -mx-12 mt-auto overflow-hidden pt-4; mask-image: linear-gradient(to right, transparent, black 3rem, black 70%, transparent); }
+  .turno-regua::before { content: ""; @apply absolute top-0 left-12 z-[1] h-10 w-[3px] rounded-full bg-(--sinal); }
+  .turno-regua ol { --passo: 7.5rem; @apply flex w-max pl-12; transform: translateX(calc(var(--agora, 0) * var(--passo) * -1)); }
+  .turno-regua li { @apply w-(--passo) shrink-0 pt-8 text-sm font-medium text-white/80 tabular-nums; background: linear-gradient(white, white) top left / 2px 1.5rem no-repeat, repeating-linear-gradient(to right, rgb(255 255 255 / 0.5) 0 1px, transparent 1px calc(var(--passo) / 4)) top left / 100% 0.75rem no-repeat; }
+  .turno-data { @apply mt-5 min-h-6 first-letter:uppercase; }
+  .entrada-equipa [name="codigo"] { @apply text-center font-mono text-2xl! tracking-[0.35em]; }
+  .codigo-associar { @apply grid grid-cols-[auto_1fr] items-center gap-5; }
+  .codigo-associar img { @apply size-36 rounded-xl bg-white p-1; }
+  .codigo-associar code { @apply mt-2 block font-mono break-words text-foreground; }
+
   @media (prefers-reduced-motion: no-preference) {
     .palavra > span { animation: subir 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
     .palavra:nth-child(2) > span { animation-delay: 0.07s; }

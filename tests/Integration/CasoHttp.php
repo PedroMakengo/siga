@@ -37,6 +37,7 @@ abstract class CasoHttp extends CasoComBase
 
     public static function tearDownAfterClass(): void
     {
+        self::$pronta = false; // o limpar() também apaga os postos e serviços de demonstração
         if (self::$servidor !== null) {
             proc_terminate(self::$servidor);
             proc_close(self::$servidor);
